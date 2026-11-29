@@ -14,8 +14,14 @@ log = logging.getLogger(__name__)
 
 def run_scheduler(settings: Settings, use_case: RefreshMarketData) -> None:
     def job() -> None:
-        report = use_case.execute(full=False)
-        log.info("Обновление завершено: %s", report)
+        log.info("Начало ежедневного обновления рыночных данных")
+
+        try:
+            report = use_case.execute(full=False)
+            log.info("Обновление завершено: %s", report)
+        except Exception:
+            log.exception("Ошибка при ежедневном обновлении рыночных данных")
+            raise
 
     scheduler = BlockingScheduler(timezone=settings.schedule_timezone)
     scheduler.add_job(
