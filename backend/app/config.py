@@ -1,0 +1,31 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://rsi:rsi@localhost:5432/rsi"
+
+    # Каталог ETF. Если CATALOG_URL не задан или недоступен — берётся CSV-файл.
+    catalog_url: str | None = None
+    catalog_file: Path = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.csv"
+
+    rsi_period: int = 14
+    batch_size: int = 50
+    refresh_days: int = 30
+
+    # Ежедневное обновление: после закрытия NYSE. Часовой пояс Нью-Йорка
+    # сам учитывает переход на летнее время (в отличие от фиксированного МСК).
+    schedule_hour: int = 18
+    schedule_minute: int = 0
+    schedule_timezone: str = "America/New_York"
+
+    cors_origins: list[str] = ["*"]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
