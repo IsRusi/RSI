@@ -5,7 +5,7 @@ import httpx
 
 from app.infrastructure.providers.midex_catalog import MidexCatalogProvider
 
-SEED = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.csv"
+SEED = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.json"
 
 
 def test_seed_csv_loads_with_flags():
