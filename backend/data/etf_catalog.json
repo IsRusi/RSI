@@ -1,0 +1,896 @@
+[
+    {
+        "ticker": "ZSL",
+        "name": "ProShares UltraShort Silver -2x ETF",
+        "desc": "Инверсный ETF от ProShares с двукратным (-2x) кредитным плечом, предназначенный для получения удвоенной обратной дневной доходности индекса серебра Bloomberg Silver Subindex",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SQQQ",
+        "name": "ProShares UltraPro Short QQQ -3x ETF",
+        "desc": "Инверсный ETF от ProShares с трёхкратным (-3x) кредитным плечом, предназначенный для получения утроенной обратной дневной доходности индекса Nasdaq-100 — наиболее агрессивный инструмент для ставки на падение технологического сектора",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "VIXY",
+        "name": "ProShares VIX Short-Term Futures ETF",
+        "desc": "ETF от ProShares, предоставляющий 1x экспозицию (long) на индекс S&P 500 VIX Short-Term Futures Index — портфель ближних фьючерсов на индекс волатильности VIX со средневзвешенным сроком до экспирации около одного месяца; отслеживает фьючерсы на VIX, измеряющие волатильность S&P 500 на горизонте 30 дней.",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "QID",
+        "name": "ProShares UltraShort QQQ -2x ETF",
+        "desc": "Инверсный ETF от ProShares с двукратным (-2x) кредитным плечом, предназначенный для получения удвоенной обратной дневной доходности индекса Nasdaq-100 (short экспозиция на QQQ)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SPXU",
+        "name": "ProShares UltraPro Short S&P500 -3x ETF",
+        "desc": "Инверсный ETF от ProShares с трёхкратным (-3x) кредитным плечом, предназначенный для получения утроенной обратной дневной доходности индекса S&P 500 — наиболее агрессивный инструмент для ставки на падение широкого рынка США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "PSQ",
+        "name": "ProShares Short QQQ -1x ETF",
+        "desc": "Инверсный ETF от ProShares, предназначенный для получения прибыли от падения индекса Nasdaq‑100 (short экспозиция на QQQ)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SDS",
+        "name": "ProShares UltraShort S&P500 -2x ETF",
+        "desc": "Инверсный ETF от ProShares с двукратным (-2x) кредитным плечом, предназначенный для получения удвоенной обратной дневной доходности индекса S&P 500",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLP",
+        "name": "State Street Consumer Staples Select Sector SPDR ETF",
+        "desc": "ETF от State Street SPDR, отслеживающий крупнейшие компании сектора товаров первой необходимости США: ритейл потребтоваров, продукты питания, напитки, табак, бытовая химия и товары личной гигиены (Consumer Staples Select Sector Index)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KIE",
+        "name": "State Street SPDR S&P Insurance ETF",
+        "desc": "ETF от State Street SPDR, ориентированный на страховые компании США — включает эмитентов из индекса S&P Insurance Select Industry",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SDOW",
+        "name": "ProShares UltraPro Short Dow30 -3x ETF",
+        "desc": "Инверсный ETF от ProShares с трёхкратным (-3x) кредитным плечом, предназначенный для получения утроенной обратной дневной доходности индекса Dow Jones Industrial Average — наиболее агрессивный инструмент для ставки на падение «голубых фишек» США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IHI",
+        "name": "iShares U.S. Medical Devices ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс Dow Jones U.S. Select Medical Equipment — американские производители медицинского оборудования и устройств (Abbott, Intuitive Surgical, Boston Scientific, Stryker и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KXI",
+        "name": "iShares Global Consumer Staples ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс S&P Global 1200 Consumer Staples — глобальный сектор товаров повседневного спроса (Procter & Gamble, Nestlé, Coca-Cola, Unilever и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SH",
+        "name": "ProShares Short S&P500 -1x ETF",
+        "desc": "Инверсный ETF от ProShares без кредитного плеча (-1x), предназначенный для получения обратной дневной доходности индекса S&P 500 — базовый инструмент хеджирования широкого рынка США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DXD",
+        "name": "ProShares UltraShort Dow30 -2x ETF",
+        "desc": "Инверсный ETF от ProShares с двукратным (-2x) кредитным плечом, предназначенный для получения удвоенной обратной дневной доходности индекса Dow Jones Industrial Average",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IXJ",
+        "name": "iShares Global Healthcare ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс S&P Global 1200 Health Care — глобальный сектор здравоохранения и фармацевтики (J&J, Eli Lilly, Novartis, AstraZeneca, Novo Nordisk и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLU",
+        "name": "State Street Utilities Select Sector SPDR ETF",
+        "desc": "ETF от State Street SPDR, инвестирует в крупнейшие коммунальные компании США (Utilities Select Sector Index)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLV",
+        "name": "State Street Health Care Select Sector SPDR ETF",
+        "desc": "ETF от State Street SPDR, представляющий сектор здравоохранения индекса S&P 500 — фармацевтику, биотехнологии, производителей медоборудования и медицинские сервисные компании (Health Care Select Sector)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "FXY",
+        "name": "Invesco CurrencyShares Japanese Yen Trust",
+        "desc": "ETF-траст от Invesco (CurrencyShares), обеспеченный физическими депозитами в японских иенах — даёт прямую экспозицию на курс JPY/USD без необходимости торговли на валютном рынке форекс",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "BBH",
+        "name": "VanEck Biotech ETF",
+        "desc": "ETF от VanEck, инвестирующий в компании биотехнологического сектора США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DOG",
+        "name": "ProShares Short Dow30 -1x ETF",
+        "desc": "Инверсный ETF от ProShares без кредитного плеча (-1x), предназначенный для получения обратной дневной доходности индекса Dow Jones Industrial Average — базовый инструмент хеджирования 30 крупнейших «голубых фишек» США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SCHD",
+        "name": "Schwab U.S. Dividend Equity ETF",
+        "desc": "ETF от Charles Schwab, отслеживающий индекс Dow Jones U.S. Dividend 100 — около 100 американских компаний с устойчивыми и растущими дивидендами и сильными финансовыми показателями",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DXJ",
+        "name": "WisdomTree Japan Hedged Equity Fund",
+        "desc": "ETF от WisdomTree, инвестирующий в экспортно-ориентированные дивидендные компании Японии всех капитализаций с хеджированием валютного риска (JPY/USD) — отбирает компании, получающие менее 80% выручки внутри страны, и взвешивает их по дивидендам",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "EWJV",
+        "name": "iShares MSCI Japan Value ETF",
+        "desc": "ETF от iShares (BlackRock), инвестирующий в акции японских компаний крупной и средней капитализации с выраженными характеристиками стоимости (value) и отслеживающий индекс MSCI Japan Value Index",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "EUHY",
+        "name": "iShares Euro High Yield Corporate Bond USD Hedged ETF",
+        "desc": "ETF от iShares (BlackRock), инвестирующий в высокодоходные корпоративные облигации еврозоны с хеджированием валютного риска в USD и отслеживающий индекс Bloomberg Euro High Yield Corporate Bond Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "OPPE",
+        "name": "WisdomTree Europe Hedged SmallCap Equity Fund",
+        "desc": "ETF от WisdomTree, отслеживающий результаты европейских компаний, выплачивающих дивиденды, и ориентирован на инвестиции в акции малой капитализации в европейском регионе",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "XLY",
+        "name": "Consumer Discretionary Select Sector SPDR Fund",
+        "desc": "ETF от State Street (SPDR), представляющий сектор товаров вторичной необходимости (Consumer Discretionary) индекса S&P 500 — ритейл, авто, отели и рестораны (Amazon, Home Depot, McDonald's и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "PEJ",
+        "name": "Invesco Leisure and Entertainment ETF",
+        "desc": "ETF от Invesco, инвестирующий в компании индустрии досуга и развлечений США — гостиницы, рестораны, казино, парки развлечений и медиа",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLRE",
+        "name": "Real Estate Select Sector SPDR Fund",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс Real Estate Select Sector Index и инвестирующий в компании сектора недвижимости США — управление и девелопмент недвижимости, а также REIT (за исключением ипотечных REIT)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "VNQ",
+        "name": "Vanguard Real Estate Index Fund ETF",
+        "desc": "ETF от Vanguard, инвестирующий в американские фонды недвижимости (REIT)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "JETS",
+        "name": "ESS U.S.Global Jets ETF",
+        "desc": "ETF от U.S. Global Investors, инвестирующий в пассажирских авиаперевозчиков США и мира, производителей воздушных судов и аэропортовые компании, входящие в индекс U.S. Global Jets Index",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLF",
+        "name": "State Street Financial Sel Sec SPDR ETF",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс S&P Financial Select Sector Index и инвестирующий в компании финансового сектора США (крупнейшие банки, страховые компании и финансовые корпорации)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "TLT",
+        "name": "iShares 20+ Year Treasury Bond ETF",
+        "desc": "ETF от iShares (BlackRock), инвестирующий в казначейские облигации США со сроком до погашения свыше 20 лет и отслеживающий индекс ICE U.S. Treasury 20+ Year Bond Index — один из наиболее крупных и ликвидных облигационных ETF в мире с активами под управлением более $50 млрд, обладает высокой чувствительностью к изменению процентных ставок ФРС",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLB",
+        "name": "State Street Materials Select Sector SPDR ETF",
+        "desc": "ETF от State Street SPDR, представляющий сектор Materials индекса S&P 500 — компании химической промышленности, металлов и добычи, строительных материалов, упаковки и смежных отраслей",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "RSP",
+        "name": "Invesco S&P 500 Equal Weight ETF",
+        "desc": "ETF от Invesco, отслеживающий индекс S&P 500 Equal Weight — равновзвешенная версия S&P 500, где каждой из 500 компаний присвоен одинаковый вес (~0,2%), что снижает концентрацию в акциях мега-капитализации и увеличивает долю компаний малой и средней капитализации по сравнению с классическим взвешиванием по капитализации",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IPAY",
+        "name": "Amplify Digital Payments ETF",
+        "desc": "ETF от Amplify, инвестирующий в компании цифровых платежей — включает эмитентов, процессинговые системы и платёжные платформы",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IYG",
+        "name": "iShares U.S. Financial Services ETF",
+        "desc": "ETF от iShares, охватывающий сектор финансовых услуг США — включает банки, платёжные системы и инвестиционные компании",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XBI",
+        "name": "State Street SPDR S&P Biotech ETF",
+        "desc": "ETF от State Street SPDR, инвестирующий в американские биотехнологические компании и отслеживающий индекс S&P Biotech Select Industry",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DFJ",
+        "name": "WisdomTree Japan SmallCap Dividend Fund",
+        "desc": "ETF от WisdomTree, инвестирующий в дивидендные компании малой капитализации Японии и отслеживающий индекс WisdomTree Japan SmallCap Dividend Index — взвешивает компании по дивидендным выплатам",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "XLC",
+        "name": "Communication Services Select Sector SPDR Fund",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс Communication Services Select Sector Index и инвестирующий в компании сектора коммуникационных услуг США — телекоммуникации, медиа, развлечения и интерактивные медиа и сервисы",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "JPXN",
+        "name": "iShares JPX-Nikkei 400 ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс JPX-Nikkei 400 — отбирает 400 японских компаний по показателям эффективности капитала (ROE, операционная прибыль), стандартам корпоративного управления и качеству раскрытия информации",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "HYLB",
+        "name": "Xtrackers USD High Yield Corporate Bond ETF",
+        "desc": "ETF от Xtrackers, инвестирующий в долларовые корпоративные облигации с высоким доходом (High Yield) - бумаги эмитентов с пониженным кредитным рейтингом",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "MOO",
+        "name": "VanEck Agribusiness ETF",
+        "desc": "ETF от VanEck, инвестирующий в глобальные компании агробизнеса — производителей удобрений, сельхозтехники, семян, агрохимии и переработчиков сельхозпродукции",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IJH",
+        "name": "iShares Core S&P Mid-Cap ETF",
+        "desc": "ETF от iShares, отслеживающий индекс S&P MidCap 400 — около 400 американских компаний средней капитализации",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IJR",
+        "name": "iShares Core S&P Small-Cap ETF",
+        "desc": "ETF от iShares, отслеживающий индекс S&P SmallCap 600 — около 600 американских компаний малой капитализации с фильтром на прибыльность",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EWQ",
+        "name": "iShares MSCI France ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Франции и отслеживающий индекс MSCI France Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "EWP",
+        "name": "iShares MSCI Spain ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Испании и отслеживающий индекс MSCI Spain Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "KRE",
+        "name": "State Street SPDR S&P Regional Banking ETF",
+        "desc": "ETF от State Street SPDR, инвестирующий в региональные банки США — отражает динамику индекса S&P Regional Banks Select Industry",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DIA",
+        "name": "Spdr Dow Jones Industrial Average ETF Trust",
+        "desc": "ETF от State Street (SPDR), отслеживающий индекс Dow Jones Industrial Average — охватывает 30 крупнейших «голубых фишек» американского рынка, взвешенных по цене акции",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "PRN",
+        "name": "Invesco Dorsey Wright Industrials Momentum ETF",
+        "desc": "ETF от Invesco, использующий методологию Dorsey Wright по относительной силе (momentum) для отбора промышленных компаний США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "ITA",
+        "name": "iShares U.S. Aerospace & Defense ETF",
+        "desc": "ETF от iShares, представляющий аэрокосмическую и оборонную промышленность США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IBUY",
+        "name": "Amplify Online Retail ETF",
+        "desc": "ETF от Amplify, инвестирующий в компании онлайн-ритейла (платформы электронной коммерции и интернет-магазины)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "CHIQ",
+        "name": "Global X MSCI China Consumer Discretionary ETF",
+        "desc": "ETF от Global X, отслеживающий индекс MSCI China Consumer Discretionary 10/50 и предоставляющий экспозицию на китайский потребительский сектор",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "XLI",
+        "name": "Industrial Select Sector SPDR Fund",
+        "desc": "ETF от State Street (SPDR), представляющий промышленный сектор индекса S&P 500 — аэрокосмос, машиностроение, транспорт и логистика (Caterpillar, Honeywell, Union Pacific и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KCE",
+        "name": "State Street SPDR S&P Capital Markets ETF",
+        "desc": "ETF от State Street SPDR, инвестирующий в компании рынка капитала США — инвестиционные банки, брокеры-дилеры и другие участники финансовых рынков",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "FTXO",
+        "name": "First Trust Nasdaq Bank ETF",
+        "desc": "ETF от First Trust, отслеживающий банки США, входящие в индекс Nasdaq US Smart Banks Index — фокус на крупнейших и устойчивых банковских институтах",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IWO",
+        "name": "iShares Russell 2000 Growth ETF",
+        "desc": "ETF от iShares, отслеживающий индекс Russell 2000 Growth — включает быстрорастущие малые компании США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IAI",
+        "name": "iShares U.S. Broker-Dealers ETF",
+        "desc": "ETF от iShares, фокусирующийся на брокерах, дилерах и инвестиционных банках США — отражает динамику финансовых посредников фондового рынка",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EUFN",
+        "name": "iShares MSCI Europe Financials ETF",
+        "desc": "ETF от iShares, отслеживающий акции финансовых компаний (банки, страховые и инвестиционные фирмы) Европы",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "EWI",
+        "name": "iShares MSCI Italy ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Италии и отслеживающий индекс MSCI Italy Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "DBA",
+        "name": "Invesco DB Agriculture Fund",
+        "desc": "ETF от Invesco, следящий за диверсифицированным сельскохозяйственным индексом DBIQ Diversified Agriculture Index (фьючерсы на зерно, кофе, сахар, мясо и другие аграрные сырьевые товары)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EUAD",
+        "name": "Select STOXX Europe Aerospace & Defense ETF",
+        "desc": "ETF от HANetf, инвестирующий в акции компаний аэрокосмической и оборонной промышленности Европы и отслеживающий индекс STOXX Europe Total Market Aerospace & Defense",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "HEWJ",
+        "name": "iShares Currency Hedged MSCI Japan ETF",
+        "desc": "ETF от iShares (BlackRock), инвестирующий в акции японских компаний крупной и средней капитализации с полным хеджированием валютного риска иены к доллару США — по сути, является валютно-хеджированной версией EWJ и отслеживает индекс MSCI Japan 100% Hedged to USD Index",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "DBJP",
+        "name": "Xtrackers MSCI Japan Hedged Equity ETF",
+        "desc": "ETF от Xtrackers (DWS), отслеживающий индекс MSCI Japan US Dollar Hedged Index — предоставляет экспозицию на японский рынок акций с полным хеджированием валютного риска иены к доллару США",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "FLJP",
+        "name": "Franklin FTSE Japan ETF",
+        "desc": "ETF от Franklin Templeton, отслеживающий индекс FTSE Japan RIC Capped — широкий рынок акций Японии с ограничением концентрации отдельных эмитентов; выделяется одним из самых низких коэффициентов расходов среди японских ETF",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "BBJP",
+        "name": "JPMorgan BetaBuilders Japan ETF",
+        "desc": "ETF от JPMorgan, инвестирующий в акции японских компаний крупной и средней капитализации, торгуемых преимущественно на Токийской и Нагойской биржах, и отслеживающий индекс Morningstar Japan Target Market Exposure Index",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "EWJ",
+        "name": "iShares MSCI Japan ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Японии и отслеживающий индекс MSCI Japan Index",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "OPPJ",
+        "name": "WisdomTree Trust WisdomTree Japan Opportunities Fund",
+        "desc": "ETF от WisdomTree с динамическим валютным хеджированием, инвестирующий в японские компании, отобранные по фундаментальным критериям и потенциальным геополитическим преимуществам — портфель сосредоточен в секторе промышленности (~56%) с акцентом на торговые конгломераты и компании с высокой долей международного бизнеса",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "EWU",
+        "name": "iShares MSCI United Kingdom ETF",
+        "desc": "ETF от iShares, представляющий широкий рынок акций Великобритании (MSCI United Kingdom Index)",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "FJP",
+        "name": "First Trust Japan AlphaDEX Fund",
+        "desc": "ETF от First Trust, использующий методологию AlphaDEX для количественного отбора японских компаний по показателям роста и стоимости — применяет факторный подход, отличающийся от стандартного рыночно-капитализированного взвешивания",
+        "country": "Япония (Nikkei 225)"
+    },
+    {
+        "ticker": "IWV",
+        "name": "iShares Russell 3000 ETF",
+        "desc": "ETF от iShares, отслеживающий индекс Russell 3000 — около 3000 компаний США, примерно 98% капитализации рынка",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IWB",
+        "name": "iShares Russell 1000 ETF",
+        "desc": "ETF от iShares, отслеживающий индекс Russell 1000 — около 1000 крупнейших компаний США, примерно 93% капитализации рынка",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "ITOT",
+        "name": "iShares Core S&P Total U.S. Stock Market ETF",
+        "desc": "ETF от iShares, отслеживающий индекс S&P Total Market — почти весь рынок акций США: крупные, средние, малые и микрокомпании",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KBWB",
+        "name": "Invesco KBW Bank ETF",
+        "desc": "ETF от Invesco, отслеживающий акции крупных банков США на основе индекса KBW Nasdaq Bank Index",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SPY",
+        "name": "State Street SPDR S&P 500 ETF Trust",
+        "desc": "ETF от State Street (SPDR), отслеживающий индекс S&P 500 — один из старейших и наиболее ликвидных биржевых фондов в мире, предоставляющий широкую экспозицию на 500 крупнейших компаний США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "ENFR",
+        "name": "Alerian Energy Infrastructure ETF",
+        "desc": "ETF от ALPS (Alerian), отслеживающий индекс Alerian Midstream Energy Select — компании энергетической инфраструктуры Северной Америки: трубопроводы, хранение и переработка нефти и газа, включая MLP-партнёрства",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EWG",
+        "name": "iShares MSCI Germany ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Германии и отслеживающий индекс MSCI Germany Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "ASHR",
+        "name": "Xtrackers Harvest CSI 300 China A-Shares ETF",
+        "desc": "ETF от Xtrackers (DWS), отслеживающий индекс CSI 300 — первый западный фонд, давший прямой доступ к акциям класса A на Шанхайской и Шэньчжэньской биржах",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "ILF",
+        "name": "iShares Latin America 40 ETF",
+        "desc": "ETF от iShares, представляющий рынок акций Латинской Америки — включает крупнейшие компании региона, такие как Бразилия, Мексика, Чили и Перу",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KBA",
+        "name": "KraneSharesBosera MSCI China A 50 Connect Index ETF",
+        "desc": "ETF от KraneShares совместно с Bosera Asset Management, отслеживающий индекс MSCI China A 50 Connect и предоставляющий экспозицию на 50 крупнейших компаний внутреннего рынка Китая (A-акции), доступных через программу Stock Connect",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "CNYA",
+        "name": "iShares MSCI China A ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI China A Inclusion и инвестирующий в акции класса A внутреннего рынка Китая",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "FXI",
+        "name": "iShares China Large-Cap ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс FTSE China 50 — 50 крупнейших и наиболее ликвидных китайских компаний, акции которых торгуются в Гонконге (Tencent, Alibaba, Meituan, China Construction Bank и др.)",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "MAGS",
+        "name": "Roundhill Magnificent Seven ETF",
+        "desc": "ETF от Roundhill, инвестирующий примерно равными долями в акции «великолепной семёрки» (Magnificent Seven) — Apple, Microsoft, Alphabet, Amazon, NVIDIA, Meta и Tesla",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "QQQE",
+        "name": "NASDAQ-100 Equal Weighted Index ETF",
+        "desc": "ETF, отслеживающий Nasdaq‑100, где каждая компания индекса имеет примерно одинаковый вес в портфеле",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "MCHI",
+        "name": "iShares MSCI China ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI China — один из крупнейших и наиболее ликвидных фондов широкого рынка Китая",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "FLCH",
+        "name": "Franklin FTSE China ETF",
+        "desc": "ETF от Franklin Templeton, отслеживающий индекс FTSE China RIC Capped и инвестирующий в компании большой и средней капитализации Китая с ограничением концентрации отдельных эмитентов",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "GXC",
+        "name": "State Street SPDR S&P China ETF",
+        "desc": "ETF от State Street (SPDR), отслеживающий индекс S&P China BMI — один из наиболее широких фондов на Китай, охватывающий более 900 компаний",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "GNR",
+        "name": "State Street SPDR S&P Global Natural Resources ETF",
+        "desc": "ETF от State Street, отслеживающий индекс S&P Global Natural Resources — включает компании, добывающие нефть, газ, металлы и другие природные ресурсы по всему миру",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "GVIP",
+        "name": "Goldman Sachs Hedge Fund VIP ETF",
+        "desc": "ETF от Goldman Sachs, повторяющий стратегию инвестирования крупных хедж-фондов (VIP holdings) — включает компании, наиболее часто встречающиеся в портфелях хедж-фондов",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SCO",
+        "name": "ProShares UltraShort Bloomberg Crude Oil -2x ETF",
+        "desc": "Инверсный ETF от ProShares с двукратным (-2x) плечом, нацеленный на получение удвоенной по дневной доходности, обратной к движению цен на нефть Brent/WTI по индексу Bloomberg Crude Oil",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XAR",
+        "name": "State Street SPDR S&P Aerospace & Defense ETF",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс S&P Aerospace & Defense Select Industry — компании аэрокосмической и оборонной промышленности, с близким к равновзвешенному распределением",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLE",
+        "name": "State Street Energy Select Sector SPDR ETF",
+        "desc": "ETF от State Street, отражающий динамику Energy Select Sector Index - компаний энергетического сектора США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IXC",
+        "name": "iShares Global Energy ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс S&P Global 1200 Energy — глобальные нефтегазовые мейджоры (ExxonMobil, Chevron, Shell, BP, TotalEnergies и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "FENY",
+        "name": "Fidelity MSCI Energy Index ETF",
+        "desc": "ETF от Fidelity, отслеживающий динамику компаний энергетического сектора США, входящих в индекс MSCI USA IMI Energy",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "CIBR",
+        "name": "First Trust NASDAQ Cybersecurity ETF",
+        "desc": "ETF от First Trust, ориентированный на компании, работающие в сфере кибербезопасности",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "DVYE",
+        "name": "iShares Emerging Markets Dividend ETF",
+        "desc": "ETF от iShares, инвестирующий в акции компаний развивающихся рынков с высоким дивидендным доходом",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "FCG",
+        "name": "First Trust Natural Gas ETF",
+        "desc": "ETF от First Trust, инвестирующий в американские компании, занятые добычей и производством природного газа",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EWN",
+        "name": "iShares MSCI Netherlands ETF",
+        "desc": "ETF от iShares (BlackRock), представляющий широкий рынок акций Нидерландов и отслеживающий индекс MSCI Netherlands Index",
+        "country": "Европа (STOXX 50)"
+    },
+    {
+        "ticker": "DBC",
+        "name": "Invesco DB Commodity Index Tracking Fund",
+        "desc": "ETF от Invesco, следящий за широко диверсифицированным товарным индексом DB Commodity Index (нефть, газ, металлы и сельскохозяйственные сырьевые товары)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "USO",
+        "name": "United States Oil Fund",
+        "desc": "Фонд, отслеживающий цену на нефть марки WTI через фьючерсные контракты, эмитент — United States Commodity Funds",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "UCO",
+        "name": "ProShares Ultra Bloomberg Crude Oil 2x ETF",
+        "desc": "ETF от ProShares с двукратным (2x) кредитным плечом, нацеленный на получение удвоенной дневной доходности индекса Bloomberg Commodity Balanced WTI Crude Oil, отражающего цены на нефть WTI",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "INDY",
+        "name": "iShares India 50 ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс Nifty 50 — 50 крупнейших и наиболее ликвидных компаний, торгуемых на Национальной фондовой бирже Индии (NSE)",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "IWP",
+        "name": "iShares Russell Mid-Cap Growth ETF",
+        "desc": "ETF от iShares, отслеживающий индекс Russell Mid-Cap Growth — ориентирован на компании среднего размера с высокими темпами роста",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "INDA",
+        "name": "iShares MSCI India ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI India Index — охватывает акции компаний крупной и средней капитализации Индии и обеспечивает доступ приблизительно к 85% рыночной капитализации индийского фондового рынка",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "FLIN",
+        "name": "Franklin FTSE India ETF",
+        "desc": "ETF от Franklin Templeton, отслеживающий индекс FTSE India RIC Capped — инвестирует в компании крупной и средней капитализации Индии с ограничением веса крупнейшего эмитента до 30% и остальных до 18%; выделяется одним из самых низких коэффициентов расходов среди индийских ETF",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "NFTY",
+        "name": "First Trust India Nifty 50 Equal Weight ETF",
+        "desc": "ETF от First Trust, отслеживающий индекс Nifty 50 Equal Weight Index — включает 50 крупнейших индийских компаний по принципу равного взвешивания, снижая концентрацию в наиболее капитализированных эмитентах по сравнению с классическим Nifty 50",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "IMVP",
+        "name": "Invesco India ETF",
+        "desc": "ETF от Invesco, отслеживающий индекс FTSE India Quality and Yield Select Index — отбирает индийские компании по показателям дивидендной доходности и качества баланса, исключая эмитентов с низкими дивидендами и слабыми качественными метриками",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "EPI",
+        "name": "WisdomTree India Earnings Fund",
+        "desc": "ETF от WisdomTree, инвестирующий в индийские компании крупной, средней и малой капитализации и взвешивающий их по корпоративной прибыли (earnings) — отбирает компании, прошедшие листинг на индийских биржах, что позволяет получить доступ к более широкому кругу эмитентов, включая государственные компании",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "INCO",
+        "name": "Columbia India Consumer ETF",
+        "desc": "ETF от Columbia Threadneedle, отслеживающий индекс Indxx India Consumer Index — концентрированный портфель из около 30 индийских компаний потребительского сектора (Consumer Discretionary и Consumer Staples): ритейл, автомобили, продукты питания, товары повседневного спроса",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "MGK",
+        "name": "Vanguard Mega Cap Growth ETF",
+        "desc": "ETF от Vanguard, ориентированный на акции компаний очень крупной капитализации (mega cap) категории роста на рынке США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "QMOM",
+        "name": "Alpha Architect U.S. Quantitative Momentum ETF",
+        "desc": "ETF от Alpha Architect, инвестирующий в акции США с выраженным ценовым моментумом на основе количественного отбора — ориентирован на долгосрочный рост капитала",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "QQQ",
+        "name": "Invesco QQQ Trust ETF",
+        "desc": "ETF от Invesco, отслеживающий индекс Nasdaq-100 — включает 100 крупнейших нефинансовых компаний, торгуемых на бирже Nasdaq, с высокой концентрацией в секторе информационных технологий",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "GLIN",
+        "name": "VanEck India Growth Leaders ETF",
+        "desc": "ETF от VanEck, отслеживающий индекс MarketGrader India All-Cap Growth Leaders Index — отбирает фундаментально устойчивые индийские компании любой капитализации с привлекательным потенциалом роста по разумной цене (стратегия GARP)",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "IGV",
+        "name": "iShares Expanded Tech-Software Sector ETF",
+        "desc": "ETF от iShares, отслеживающий динамику крупнейших компаний-разработчиков ПО США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "VGT",
+        "name": "Vanguard Information Technology ETF",
+        "desc": "ETF от Vanguard, отслеживающий индекс компаний сектора информационных технологий США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EWZ",
+        "name": "iShares MSCI Brazil ETF",
+        "desc": "ETF от iShares, который следует за индексом MSCI Brazil, охватывающим крупнейшие бразильские компании",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "PGJ",
+        "name": "Invesco Golden Dragon China ETF",
+        "desc": "ETF от Invesco, инвестирующий в китайские компании, акции которых торгуются на американских биржах (NYSE и NASDAQ) в форме ADR/ADS — так называемые «Golden Dragon» компании",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "GDX",
+        "name": "VanEck Gold Miners ETF",
+        "desc": "ETF от VanEck, инвестирующий в компании — добытчики золота по всему миру",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "FINX",
+        "name": "Global X FinTech ETF",
+        "desc": "ETF от Global X, инвестирующий в быстрорастущий сектор финансовых технологий (FinTech) — компании, разрабатывающие цифровые платежные и банковские решения",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "NANR",
+        "name": "State Street SPDR S&P North American Natural Resources ETF",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс S&P North American Natural Resources — компании Северной Америки в сфере добычи нефти, газа, металлов и сельхозсырья",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KWEB",
+        "name": "KraneShares CSI China Internet ETF",
+        "desc": "ETF от KraneShares, инвестирующий в китайские интернет-компании — онлайн‑платформы, e-commerce, социальные сети и цифровые сервисы, входящие в индекс CSI China Internet",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "IDRV",
+        "name": "iShares Self-Driving EV and Tech ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс NYSE FactSet Global Autonomous Driving and Electric Vehicle Index — инвестирует в компании сферы электромобилей, аккумуляторных технологий и автономного вождения; отличается наиболее сбалансированным по весам включением китайских EV-производителей",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "CXSE",
+        "name": "WisdomTree China ex-State-Owned Enterprises Fund",
+        "desc": "ETF от WisdomTree, инвестирующий в китайские компании, в которых доля государственной собственности составляет менее 20% — ставка на частный бизнес и инновационный сектор в обход госкорпораций",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "EEM",
+        "name": "iShares MSCI Emerging Markets ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI Emerging Markets — широкая экспозиция на акции крупной и средней капитализации развивающихся рынков (Китай, Индия, Тайвань, Южная Корея, Бразилия и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "ECNS",
+        "name": "iShares MSCI China Small-Cap ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI China Small Cap и предоставляющий целевую экспозицию на компании малой капитализации Китая",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "XTL",
+        "name": "State Street SPDR S&P Telecom ETF",
+        "desc": "ETF от State Street SPDR, отслеживающий индекс S&P Telecom Select Industry и инвестирующий в компании телекоммуникационного сектора США",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "KARS",
+        "name": "KraneShares Electric Vehicles and Future Mobility ETF",
+        "desc": "ETF от KraneShares, отслеживающий Bloomberg Electric Vehicles Index — наиболее широкий по охвату экосистемы фонд будущей мобильности: помимо производителей EV и автономных автомобилей, включает добытчиков лития и меди, производителей водородных топливных элементов, компании аккумуляторного производства, каршеринга и зарядной инфраструктуры; выделяется максимальной долей Китая (~52% портфеля) среди всех глобальных EV ETF",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "GDXJ",
+        "name": "VanEck Junior Gold Miners ETF",
+        "desc": "ETF от VanEck, инвестирующий в младшие (junior) золотодобывающие компании — отражает динамику акций малых и средних производителей золота",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "GLD",
+        "name": "SPDR Gold Shares",
+        "desc": "ETF, обеспеченный физическим золотом — даёт доступ к динамике цены золота без необходимости прямого владения металлом",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "EMXC",
+        "name": "iShares MSCI Emerging Markets ex China ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI Emerging Markets ex China — акции развивающихся рынков крупной и средней капитализации за исключением Китая (Индия, Тайвань, Южная Корея, Бразилия и др.), что снижает страновую концентрацию в КНР",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "IAU",
+        "name": "iShares Gold Trust",
+        "desc": "ETF от iShares, обеспеченный физическим золотом — даёт инвесторам доступ к динамике цены на золото без необходимости прямого владения металлом",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SIL",
+        "name": "Global X Silver Miners ETF",
+        "desc": "ETF от Global X, инвестирующий в акции мировых серебродобывающих компаний",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "CQQQ",
+        "name": "Invesco China Technology ETF",
+        "desc": "ETF от Invesco, предоставляющий экспозицию на китайские технологические компании — интернет-платформы, e-commerce, телекоммуникации и полупроводники",
+        "country": "Китай (SSE Composite)"
+    },
+    {
+        "ticker": "SMIN",
+        "name": "iShares MSCI India Small-Cap ETF",
+        "desc": "ETF от iShares (BlackRock), отслеживающий индекс MSCI India Small Cap Index — охватывает около 474 эмитентов малой капитализации Индии, предоставляя более чистую экспозицию на внутренний экономический рост страны, нежели фонды с крупными транснациональными компаниями",
+        "country": "Индия (BSE Sensex 30)"
+    },
+    {
+        "ticker": "FRDM",
+        "name": "Alpha Architect Freedom 100 Emerging Markets ETF",
+        "desc": "ETF от Alpha Architect, отражающий индекс Freedom 100 Emerging Markets - индекс акций развивающихся стран с высоким уровнем экономической и политической свободы",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XME",
+        "name": "State Street SPDR S&P Metals & Mining ETF",
+        "desc": "ETF от State Street SPDR, представляющий американские компании, занимающиеся добычей и переработкой металлов и руды (S&P Metals & Mining Select Industry Index)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SILJ",
+        "name": "Amplify Junior Silver Miners ETF",
+        "desc": "ETF от Amplify, фокусирующийся на младших (junior) серебродобывающих компаниях — более рискованный сегмент серебряного горнодобывающего сектора",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "XLK",
+        "name": "Technology Select Sector SPDR Fund",
+        "desc": "ETF от State Street (SPDR), представляющий сектор информационных технологий индекса S&P 500 — производители ПО, полупроводников и IT-оборудования (Apple, Microsoft, NVIDIA и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "CARZ",
+        "name": "First Trust Future Vehicles & Technology ETF",
+        "desc": "ETF от First Trust, отслеживающий индекс S-Network Electric & Future Vehicle Ecosystem — один из старейших тематических авто-ETF (запущен в 2011 году), охватывающий весь технологический стек производства будущего автомобиля: около 41% портфеля составляют компании IT-сектора, обеспечивающие технологии для EV и автономного вождения, остальное — производители автомобилей и компонентов",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "PPLT",
+        "name": "Abrdn Platinum ETF Trust",
+        "desc": "Физически обеспеченный ETF‑траст от Abrdn, инвестирующий в платину",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "NUGT",
+        "name": "Direxion Daily Gold Miners Index Bull 2X ETF",
+        "desc": "ETF от Direxion с двукратным (2x) кредитным плечом, предназначенный для получения удвоенной дневной доходности индекса акций золотодобывающих компаний (Gold Miners Index)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SIVR",
+        "name": "Abrdn Silver ETF Trust",
+        "desc": "Физически обеспеченный ETF‑траст от Abrdn, инвестирующий в серебро — даёт доступ к спотовой цене серебра через биржевой инструмент",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SLV",
+        "name": "iShares Silver Trust",
+        "desc": "Физически обеспеченный ETF от iShares (BlackRock), инвестирующий в серебро — один из крупнейших и наиболее ликвидных серебряных фондов, дающий доступ к спотовой цене металла через биржевой инструмент",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "URA",
+        "name": "Global X Uranium ETF",
+        "desc": "ETF от Global X, отслеживающий индекс Solactive Global Uranium & Nuclear Components — компании по всему миру, которые добывают уран или производят оборудование и компоненты для атомной энергетики (Cameco, Kazatomprom, NexGen Energy и др.)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "COPX",
+        "name": "Global X Copper Miners ETF",
+        "desc": "ETF от Global X, инвестирующий в глобальные компании медного сектора",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SMH",
+        "name": "VanEck Semiconductor ETF",
+        "desc": "ETF от VanEck, инвестирующий в производителей полупроводников и связанные технологические компании по всему миру",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SOXX",
+        "name": "iShares Semiconductor ETF",
+        "desc": "ETF от iShares, инвестирующий в акции компаний полупроводниковой отрасли и отслеживающий индекс ICE Semiconductor Index",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "NRGU",
+        "name": "MicroSectors U.S. Big Oil 3x Leveraged ETN",
+        "desc": "ETN от MicroSectors, дающий утроенную (3х) дневную доходность индекса акций крупнейших нефтегазовых компаний США (U.S. Big Oil)",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "AGQ",
+        "name": "ProShares Ultra Silver 2x ETF",
+        "desc": "ETF от компании ProShares с двукратным (2x) кредитным плечом, предназначенный для получения удвоенной дневной доходности цены серебра",
+        "country": "США (S&P 500)"
+    },
+    {
+        "ticker": "SOXL",
+        "name": "Direxion Daily Semiconductor Bull 3X ETF",
+        "desc": "ETF от Direxion, отслеживающий сектор производителей полупроводников с трёхкратным (3x) плечом (PHLX Semiconductor Index)",
+        "country": "США (S&P 500)"
+    }
+]

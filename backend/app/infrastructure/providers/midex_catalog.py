@@ -1,14 +1,8 @@
-"""Каталог ETF платформы MIDEX Oracle.
 
-Страница https://midex-oracle.com/ratings?t=etf&region=us рисуется на клиенте (SPA),
-поэтому HTML не содержит данных. Адаптер умеет:
-  1. читать JSON-эндпоинт, который отдаёт страница (CATALOG_URL, берётся из вкладки Network);
-  2. при его отсутствии/ошибке — читать локальный CSV (CATALOG_FILE).
-Формат JSON гибкий: список или объект с ключом items/data/results; поля ticker|symbol, name|title.
-"""
+"""Каталог ETF платформы MIDEX Oracle."""
 from __future__ import annotations
 
-import csv
+import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -30,7 +24,12 @@ def _truthy(value: Any) -> bool | None:
 
 
 class MidexCatalogProvider:
-    def __init__(self, url: str | None, file_path: Path, timeout: float = 30.0) -> None:
+    def __init__(
+        self,
+        url: str | None,
+        file_path: Path,
+        timeout: float = 30.0,
+    ) -> None:
         self._url = url
         self._file = file_path
         self._timeout = timeout
@@ -38,23 +37,47 @@ class MidexCatalogProvider:
     def fetch_etfs(self) -> list[Etf]:
         if self._url:
             try:
-                return self._dedupe(self._from_json(self._url))
+                etfs = self._dedupe(self._from_json(self._url))
+                if etfs:
+                    return etfs
             except Exception:
-                log.warning("Каталог по URL недоступен, читаю %s", self._file, exc_info=True)
-        return self._dedupe(self._from_csv(self._file))
+                log.warning(
+                    "Каталог по URL недоступен, читаю локальный JSON",
+                    exc_info=True,
+                )
+
+        etfs = self._dedupe(self._from_json_file(self._file))
+
+        if not etfs:
+            raise ValueError("Локальный JSON-каталог ETF пуст")
+
+        log.info("Загружено ETF из локального JSON: %d", len(etfs))
+        return etfs
 
     def _from_json(self, url: str) -> list[Etf]:
-        response = httpx.get(url, timeout=self._timeout, follow_redirects=True)
+        response = httpx.get(
+            url,
+            timeout=self._timeout,
+            follow_redirects=True,
+        )
         response.raise_for_status()
+
         payload = response.json()
+
         if isinstance(payload, dict):
-            payload = next((payload[k] for k in ("items", "data", "results") if k in payload), [])
+            payload = next(
+                (payload[k] for k in ("items", "data", "results") if k in payload),
+                [],
+            )
+
         etfs = []
         for item in payload:
             ticker = item.get("ticker") or item.get("symbol")
             name = item.get("name") or item.get("title") or ticker
+
             if not ticker:
                 continue
+
             etfs.append(
                 build_etf(
                     ticker,
@@ -63,21 +86,39 @@ class MidexCatalogProvider:
                     leveraged=_truthy(item.get("leveraged")),
                 )
             )
+
         return etfs
 
     @staticmethod
-    def _from_csv(path: Path) -> list[Etf]:
-        with path.open(newline="", encoding="utf-8") as fh:
-            return [
+    def _from_json_file(path: Path) -> list[Etf]:
+        with path.open(encoding="utf-8") as fh:
+            payload = json.load(fh)
+
+        if isinstance(payload, dict):
+            payload = next(
+                (payload[k] for k in ("items", "data", "results") if k in payload),
+                [],
+            )
+
+        etfs = []
+
+        for item in payload:
+            ticker = item.get("ticker") or item.get("symbol")
+            name = item.get("name") or item.get("title") or ticker
+
+            if not ticker:
+                continue
+
+            etfs.append(
                 build_etf(
-                    row["ticker"],
-                    row["name"],
-                    holds_us_equities=_truthy(row.get("holds_us_equities")),
-                    leveraged=_truthy(row.get("leveraged")),
+                    ticker,
+                    name,
+                    holds_us_equities=_truthy(item.get("holds_us_equities")),
+                    leveraged=_truthy(item.get("leveraged")),
                 )
-                for row in csv.DictReader(fh)
-                if row.get("ticker")
-            ]
+            )
+
+        return etfs
 
     @staticmethod
     def _dedupe(etfs: list[Etf]) -> list[Etf]:
