@@ -67,6 +67,6 @@ backend/app/
 
 Страница каталога платформы строится на клиенте, поэтому список читается через `MidexCatalogProvider`:
 1. если задан `CATALOG_URL` — из JSON-эндпоинта (адрес виден во вкладке Network при открытии `ratings?t=etf&region=us`);
-2. иначе, или если эндпоинт недоступен, — из `backend/data/etf_catalog.csv` (стартовый набор ~70 ETF).
+2. иначе, или если эндпоинт недоступен, — из `backend/data/etf_catalog.json` (стартовый набор 149 ETF).
 
 Флаги «акции США» и «плечо» берутся из полей каталога (`holds_us_equities`, `leveraged`), а если их нет — определяются по названию (`domain/classification.py`).
