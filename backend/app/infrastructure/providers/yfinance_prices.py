@@ -1,0 +1,91 @@
+"""Адаптер Yahoo Finance (yfinance) -> PriceProvider."""
+from __future__ import annotations
+
+import logging
+import math
+import time
+from datetime import date
+from typing import Callable, Sequence
+
+import pandas as pd
+import yfinance as yf
+
+from app.domain.entities import Candle
+
+log = logging.getLogger(__name__)
+
+
+def _num(value, default: float) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    return default if math.isnan(number) else number
+
+
+class YFinancePriceProvider:
+    def __init__(self, retries: int = 3, backoff_seconds: float = 5.0, sleep: Callable[[float], None] = time.sleep):
+        self._retries = retries
+        self._backoff = backoff_seconds
+        self._sleep = sleep
+
+    def fetch_daily_candles(self, tickers: Sequence[str], start: date | None) -> dict[str, list[Candle]]:
+        tickers = list(tickers)
+        frame = self._download(tickers, start)
+        result: dict[str, list[Candle]] = {}
+        if frame is None or frame.empty:
+            return result
+        for ticker in tickers:
+            sub = self._extract(frame, ticker, single=len(tickers) == 1)
+            if sub is None:
+                continue
+            candles = self._to_candles(ticker, sub)
+            if candles:
+                result[ticker] = candles
+        return result
+
+    def _download(self, tickers: list[str], start: date | None) -> pd.DataFrame | None:
+        # auto_adjust=True: все цены (в т.ч. Close) скорректированы на дивиденды и сплиты.
+        kwargs = dict(interval="1d", auto_adjust=True, group_by="ticker", progress=False, threads=True)
+        if start is None:
+            kwargs["period"] = "max"
+        else:
+            kwargs["start"] = start.isoformat()
+        for attempt in range(1, self._retries + 1):
+            try:
+                return yf.download(tickers, **kwargs)
+            except Exception:  # сеть / rate limit Yahoo
+                log.warning("yfinance: попытка %d/%d не удалась", attempt, self._retries, exc_info=True)
+                if attempt < self._retries:
+                    self._sleep(self._backoff * attempt)
+        return None
+
+    @staticmethod
+    def _extract(frame: pd.DataFrame, ticker: str, single: bool) -> pd.DataFrame | None:
+        if isinstance(frame.columns, pd.MultiIndex):
+            if ticker in frame.columns.get_level_values(0):
+                return frame[ticker]
+            if ticker in frame.columns.get_level_values(1):
+                return frame.xs(ticker, axis=1, level=1)
+            return None
+        return frame if single else None
+
+    @staticmethod
+    def _to_candles(ticker: str, frame: pd.DataFrame) -> list[Candle]:
+        if "Close" not in frame.columns:
+            return []
+        candles = []
+        for index, row in frame.dropna(subset=["Close"]).iterrows():
+            close = float(row["Close"])
+            candles.append(
+                Candle(
+                    ticker=ticker,
+                    date=pd.Timestamp(index).date(),
+                    open=_num(row.get("Open"), close),
+                    high=_num(row.get("High"), close),
+                    low=_num(row.get("Low"), close),
+                    close=close,
+                    volume=int(_num(row.get("Volume"), 0)),
+                )
+            )
+        return candles
