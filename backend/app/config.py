@@ -9,9 +9,9 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+psycopg://rsi:rsi@localhost:5432/rsi"
 
-    # Каталог ETF. Если CATALOG_URL не задан или недоступен — берётся CSV-файл.
+    # Каталог ETF. Если CATALOG_URL не задан или недоступен — берётся json-файл.
     catalog_url: str | None = None
-    catalog_file: Path = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.csv"
+    catalog_file: Path = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.json"
 
     rsi_period: int = 14
     batch_size: int = 50
