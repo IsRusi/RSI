@@ -19,7 +19,8 @@ from tests.application.fakes import FakeCatalog, FakePrices
 
 URL = os.getenv("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL не задан")
-
+if URL:  # тесты делают drop_all: не допускаем запуск на боевой базе
+    assert URL.rsplit("/", 1)[-1].split("?")[0].endswith("_test"), "TEST_DATABASE_URL должен указывать на БД *_test"
 
 @pytest.fixture()
 def engine():
@@ -88,3 +89,32 @@ def test_upsert_overwrites_changed_values(engine):
     with engine.connect() as c:
         assert c.execute(text("select name, is_leveraged from etfs")).one() == ("New name", True)
         assert c.execute(text("select close, volume from candles")).one() == (2.5, 9)
+
+def test_replace_history_rolls_back_on_error_and_replaces_atomically(engine):
+    from app.infrastructure.db.advisory_lock import PostgresAdvisoryLock
+
+    factory = make_session_factory(engine)
+    with SqlAlchemyUnitOfWork(factory) as uow:
+        uow.etfs.upsert_many([Etf("AAA", "US fund", True, False)])
+        uow.candles.upsert_many(candles("AAA", 20))
+        uow.commit()
+
+    with pytest.raises(RuntimeError):
+        with SqlAlchemyUnitOfWork(factory) as uow:
+            uow.candles.replace_history("AAA", candles("AAA", 5))
+            raise RuntimeError("boom")
+    with SqlAlchemyUnitOfWork(factory) as uow:
+        assert len(uow.candles.get_closes("AAA")) == 20
+
+    with SqlAlchemyUnitOfWork(factory) as uow:
+        uow.candles.replace_history("AAA", candles("AAA", 5))
+        uow.commit()
+    with SqlAlchemyUnitOfWork(factory) as uow:
+        assert len(uow.candles.get_closes("AAA")) == 5
+        assert uow.candles.last_dates() == {"AAA": date(2024, 1, 5)}
+
+    first, second = PostgresAdvisoryLock(engine), PostgresAdvisoryLock(engine)
+    assert first.acquire() and not second.acquire()
+    first.release()
+    assert second.acquire()
+    second.release()
