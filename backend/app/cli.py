@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 
 from app.config import get_settings
 from app.container import build_refresh_use_case, get_engine
 from app.infrastructure.db.session import init_db
+from app.application.use_cases.refresh_market_data import AlreadyRunning
 
 
 def main() -> None:
@@ -26,8 +28,14 @@ def main() -> None:
         print("Таблицы созданы")
     elif args.command == "ingest":
         init_db(get_engine())
-        report = build_refresh_use_case(settings).execute(full=args.full)
+        try:
+            report = build_refresh_use_case(settings).execute(full=args.full)
+        except AlreadyRunning as exc:
+            print(exc)
+            sys.exit(2)
         print(report)
+        if not report.ok:
+            sys.exit(1)  # часть тикеров не обновлена — прогон нельзя считать успешным
     elif args.command == "scheduler":
         from app.infrastructure.scheduler import run_scheduler
 

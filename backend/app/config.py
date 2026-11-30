@@ -16,6 +16,15 @@ class Settings(BaseSettings):
     rsi_period: int = 14
     batch_size: int = 50
     refresh_days: int = 30
+    window_safety_days: int = 7
+    stale_full_reload_days: int = 90
+    inactive_after_days: int = 14
+    # Стартовые значения: подтвердить экспериментом на реальных ответах Yahoo.
+    drift_epsilon: float = 1e-4
+    drift_ignore_latest: int = 2
+    history_min_ratio: float = 0.95
+    history_start_slip_days: int = 7
+    batch_pause_seconds: float = 1.0
 
     # Ежедневное обновление: после закрытия NYSE. Часовой пояс Нью-Йорка
     # сам учитывает переход на летнее время (в отличие от фиксированного МСК).

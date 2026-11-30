@@ -5,8 +5,8 @@ import logging
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.cron import CronTrigger
+from app.application.use_cases.refresh_market_data import AlreadyRunning, RefreshMarketData
 
-from app.application.use_cases.refresh_market_data import RefreshMarketData
 from app.config import Settings
 
 log = logging.getLogger(__name__)
@@ -18,10 +18,16 @@ def run_scheduler(settings: Settings, use_case: RefreshMarketData) -> None:
 
         try:
             report = use_case.execute(full=False)
-            log.info("Обновление завершено: %s", report)
+            if report.ok:
+                log.info("Обновление завершено: %s", report)
+            else:
+                log.error("Обновление завершено с ошибками: %s", report.failed)
+        except AlreadyRunning:
+            log.warning("Пропуск: обновление уже выполняется другим процессом")
         except Exception:
             log.exception("Ошибка при ежедневном обновлении рыночных данных")
             raise
+
 
     scheduler = BlockingScheduler(timezone=settings.schedule_timezone)
     scheduler.add_job(
