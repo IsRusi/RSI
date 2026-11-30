@@ -12,6 +12,8 @@ from app.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
 from app.infrastructure.providers.midex_catalog import MidexCatalogProvider
 from app.infrastructure.providers.yfinance_prices import YFinancePriceProvider
 
+from app.application.use_cases.refresh_market_data import RefreshMarketData, RefreshPolicy
+from app.infrastructure.db.advisory_lock import PostgresAdvisoryLock
 
 @lru_cache
 def get_engine():
@@ -30,8 +32,19 @@ def build_refresh_use_case(settings: Settings | None = None) -> RefreshMarketDat
         uow_factory=uow_factory,
         clock=lambda: datetime.now(timezone.utc),
         rsi_period=s.rsi_period,
-        batch_size=s.batch_size,
-        refresh_days=s.refresh_days,
+         batch_size=s.batch_size,
+        policy=RefreshPolicy(
+            refresh_days=s.refresh_days,
+            window_safety_days=s.window_safety_days,
+            stale_full_reload_days=s.stale_full_reload_days,
+            inactive_after_days=s.inactive_after_days,
+            drift_epsilon=s.drift_epsilon,
+            drift_ignore_latest=s.drift_ignore_latest,
+            history_min_ratio=s.history_min_ratio,
+            history_start_slip_days=s.history_start_slip_days,
+            batch_pause_seconds=s.batch_pause_seconds,
+        ),
+        lock=PostgresAdvisoryLock(get_engine()),
     )
 
 

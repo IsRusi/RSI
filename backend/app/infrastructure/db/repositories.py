@@ -4,9 +4,9 @@ from __future__ import annotations
 from datetime import date
 from typing import Iterator, Sequence, TypeVar
 
-from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
+from sqlalchemy import delete, func, select
 
 from app.domain.entities import Candle, CompositeValue, Etf, EtfRsiRow, RsiValue
 from app.infrastructure.db.models import CandleModel, CompositeRsiModel, EtfModel, EtfRsiModel
@@ -59,6 +59,22 @@ class SqlCandleRepository:
         stmt = select(CandleModel.date, CandleModel.close).where(CandleModel.ticker == ticker).order_by(CandleModel.date)
         return [(d, c) for d, c in self._s.execute(stmt)]
 
+    def get_closes_since(self, ticker: str, start: date) -> list[tuple[date, float]]:
+        stmt = (
+            select(CandleModel.date, CandleModel.close)
+            .where(CandleModel.ticker == ticker, CandleModel.date >= start)
+            .order_by(CandleModel.date)
+        )
+        return [(d, c) for d, c in self._s.execute(stmt)]
+
+    def last_dates(self) -> dict[str, date]:
+        stmt = select(CandleModel.ticker, func.max(CandleModel.date)).group_by(CandleModel.ticker)
+        return {t: d for t, d in self._s.execute(stmt)}
+
+    def replace_history(self, ticker: str, candles: Sequence[Candle]) -> None:
+        # delete + insert выполняются в транзакции вызывающего (UnitOfWork): при ошибке откат.
+        self._s.execute(delete(CandleModel).where(CandleModel.ticker == ticker))
+        self.upsert_many(candles)
     def tickers_with_data(self) -> set[str]:
         return set(self._s.scalars(select(CandleModel.ticker).distinct()))
 
@@ -70,6 +86,10 @@ class SqlRsiRepository:
     def upsert_many(self, values: Sequence[RsiValue]) -> None:
         rows = [{"ticker": v.ticker, "date": v.date, "value": v.value} for v in values]
         _upsert(self._s, EtfRsiModel, rows, ["ticker", "date"])
+
+    def replace_for_ticker(self, ticker: str, values: Sequence[RsiValue]) -> None:
+        self._s.execute(delete(EtfRsiModel).where(EtfRsiModel.ticker == ticker))
+        self.upsert_many(values)
 
     def first_date(self) -> date | None:
         return self._s.scalar(select(func.min(EtfRsiModel.date)))
@@ -105,6 +125,12 @@ class SqlCompositeRepository:
         rows = [{"date": v.date, "value": v.value, "constituents": v.constituents} for v in values]
         _upsert(self._s, CompositeRsiModel, rows, ["date"])
 
+    def replace_range(self, start: date, end: date, values: Sequence[CompositeValue]) -> None:
+        self._s.execute(
+            delete(CompositeRsiModel).where(CompositeRsiModel.date >= start, CompositeRsiModel.date <= end)
+        )
+        self.upsert_many(values)
+        
     def latest_date(self) -> date | None:
         return self._s.scalar(select(func.max(CompositeRsiModel.date)))
 

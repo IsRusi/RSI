@@ -53,11 +53,14 @@ class YFinancePriceProvider:
             kwargs["start"] = start.isoformat()
         for attempt in range(1, self._retries + 1):
             try:
-                return yf.download(tickers, **kwargs)
+                frame = yf.download(tickers, **kwargs)
+                if frame is not None and not frame.empty:
+                    return frame
+                log.warning("yfinance: пустой ответ, попытка %d/%d", attempt, self._retries)
             except Exception:  # сеть / rate limit Yahoo
                 log.warning("yfinance: попытка %d/%d не удалась", attempt, self._retries, exc_info=True)
-                if attempt < self._retries:
-                    self._sleep(self._backoff * attempt)
+            if attempt < self._retries:
+                self._sleep(self._backoff * attempt)
         return None
 
     @staticmethod
