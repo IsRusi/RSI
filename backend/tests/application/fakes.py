@@ -27,6 +27,17 @@ class _Candles:
         for c in candles: self.s.candles[(c.ticker, c.date)] = c
     def get_closes(self, ticker):
         return sorted((d, c.close) for (t, d), c in self.s.candles.items() if t == ticker)
+    def get_closes_since(self, ticker, start):
+        return [(d, c) for d, c in self.get_closes(ticker) if d >= start]
+    def last_dates(self):
+        out = {}
+        for t, d in self.s.candles:
+            out[t] = max(d, out.get(t, d))
+        return out
+    def replace_history(self, ticker, candles):
+        for key in [k for k in self.s.candles if k[0] == ticker]:
+            del self.s.candles[key]
+        self.upsert_many(candles)
     def tickers_with_data(self):
         return {t for t, _ in self.s.candles}
 
@@ -35,6 +46,10 @@ class _Rsi:
     def __init__(self, s: FakeStore): self.s = s
     def upsert_many(self, values):
         for v in values: self.s.rsi[(v.ticker, v.date)] = v
+    def replace_for_ticker(self, ticker, values):
+        for key in [k for k in self.s.rsi if k[0] == ticker]:
+            del self.s.rsi[key]
+        self.upsert_many(values)
     def first_date(self):
         return min((d for _, d in self.s.rsi), default=None)
     def list_for_composite(self, start, end):
@@ -53,6 +68,10 @@ class _Composite:
     def __init__(self, s: FakeStore): self.s = s
     def upsert_many(self, values):
         for v in values: self.s.composite[v.date] = v
+    def replace_range(self, start, end, values):
+        for d in [d for d in self.s.composite if start <= d <= end]:
+            del self.s.composite[d]
+        self.upsert_many(values)
     def latest_date(self):
         return max(self.s.composite, default=None)
     def list_since(self, start):
@@ -81,3 +100,11 @@ class FakePrices:
     def fetch_daily_candles(self, tickers, start):
         self.calls.append((tuple(tickers), start))
         return {t: [c for c in self.data[t] if start is None or c.date >= start] for t in tickers if t in self.data}
+class FakeLock:
+    def __init__(self, available: bool = True):
+        self.available, self.acquired, self.released = available, 0, 0
+    def acquire(self):
+        self.acquired += 1
+        return self.available
+    def release(self):
+        self.released += 1

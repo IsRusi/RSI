@@ -25,7 +25,7 @@ def provider_returning(frame):
         def _download(self, tickers, start):
             self.last_args = (tickers, start)
             return frame
-    return P()
+    return P(backoff_seconds=0, sleep=lambda s: None)
 
 
 def test_multi_ticker_frame_is_split_and_nan_rows_dropped():
@@ -67,3 +67,15 @@ def test_download_retries_then_gives_up(monkeypatch):
 
     assert provider.fetch_daily_candles(["AAA"], None) == {}
     assert len(calls) == 3 and sleeps == [1, 2]
+
+def test_tickers_missing_from_batch_are_retried_once():
+    calls = []
+
+    class P(YFinancePriceProvider):
+        def _download(self, tickers, start):
+            calls.append(list(tickers))
+            return make_frame(["AAA"]) if len(calls) == 1 else make_frame(["BBB"])
+
+    result = P(backoff_seconds=0, sleep=lambda s: None).fetch_daily_candles(["AAA", "BBB"], None)
+
+    assert set(result) == {"AAA", "BBB"} and calls == [["AAA", "BBB"], ["BBB"]] 

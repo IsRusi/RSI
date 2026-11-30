@@ -16,7 +16,8 @@ from tests.application.fakes import FakeCatalog, FakePrices
 
 URL = os.getenv("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL не задан")
-
+if URL:  # тесты делают drop_all: не допускаем запуск на боевой базе
+    assert URL.rsplit("/", 1)[-1].split("?")[0].endswith("_test"), "TEST_DATABASE_URL должен указывать на БД *_test"
 
 @pytest.fixture()
 def client():
