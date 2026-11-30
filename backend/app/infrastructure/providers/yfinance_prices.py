@@ -1,4 +1,4 @@
-"""Адаптер Yahoo Finance (yfinance) -> PriceProvider."""
+"""Адаптер Yahoo Finance"""
 from __future__ import annotations
 
 import logging

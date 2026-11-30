@@ -1,4 +1,4 @@
-"""PostgreSQL-реализации репозиториев. Все записи — INSERT ... ON CONFLICT DO UPDATE."""
+"""PostgreSQL-реализации репозиториев"""
 from __future__ import annotations
 
 from datetime import date

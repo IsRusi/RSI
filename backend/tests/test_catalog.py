@@ -1,5 +1,3 @@
-
-"""Тесты адаптера каталога ETF MIDEX без обращения к сети."""
 import json
 from pathlib import Path
 

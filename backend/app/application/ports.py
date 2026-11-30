@@ -1,8 +1,3 @@
-"""Порты: интерфейсы, которые application-слой требует от внешнего мира.
-
-Реализации лежат в infrastructure. Интерфейсы узкие (ISP): каждый
-репозиторий отвечает только за свою таблицу.
-"""
 from __future__ import annotations
 
 from datetime import date
