@@ -9,6 +9,7 @@ from typing import Callable, Sequence
 
 import pandas as pd
 import yfinance as yf
+yf.set_tz_cache_location("/tmp/py-yfinance")  # избегаем гонки создания кэша и блокировки sqlite
 
 from app.domain.entities import Candle
 
@@ -42,8 +43,26 @@ class YFinancePriceProvider:
             candles = self._to_candles(ticker, sub)
             if candles:
                 result[ticker] = candles
+                # Yahoo при троттлинге отдаёт часть тикеров пустыми: догружаем недостающие отдельным запросом.
+        missing = [t for t in tickers if t not in result]
+        if missing and len(missing) < len(tickers):
+            log.warning("yfinance: нет данных по %d тикерам, повторный запрос", len(missing))
+            self._sleep(self._backoff)
+            result.update(self._retry_missing(missing, start))
         return result
-
+    
+    def _retry_missing(self, missing: list[str], start: date | None) -> dict[str, list[Candle]]:
+        frame = self._download(missing, start)
+        out: dict[str, list[Candle]] = {}
+        if frame is None or frame.empty:
+            return out
+        for ticker in missing:
+            sub = self._extract(frame, ticker, single=len(missing) == 1)
+            candles = self._to_candles(ticker, sub) if sub is not None else []
+            if candles:
+                out[ticker] = candles
+        return out
+    
     def _download(self, tickers: list[str], start: date | None) -> pd.DataFrame | None:
         # auto_adjust=True: все цены (в т.ч. Close) скорректированы на дивиденды и сплиты.
         kwargs = dict(interval="1d", auto_adjust=True, group_by="ticker", progress=False, threads=True)

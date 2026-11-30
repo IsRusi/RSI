@@ -131,7 +131,7 @@ class RefreshMarketData:
 
         with self._uow_factory() as uow:
             uow.etfs.upsert_many(etfs)
-            last_dates = {} if full else uow.candles.last_dates()
+            last_dates = uow.candles.last_dates()  # нужны и при full: пустой ответ по тикеру с историей — это сбой
             uow.commit()
 
         state = _RunState()
