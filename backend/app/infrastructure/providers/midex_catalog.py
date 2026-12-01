@@ -122,4 +122,7 @@ class MidexCatalogProvider:
 
     @staticmethod
     def _dedupe(etfs: list[Etf]) -> list[Etf]:
-        return list({etf.ticker: etf for etf in etfs}.values())
+        result = {}
+        for etf in etfs:
+            result.setdefault(etf.ticker, etf)
+        return list(result.values())
