@@ -4,9 +4,9 @@ from datetime import date, datetime, timedelta, timezone
 import pytest
 from fastapi.testclient import TestClient
 
-from app.application.use_cases.queries import GetCompositeSeries, ListEtfRsi
-from app.application.use_cases.refresh_market_data import RefreshMarketData
-from app.container import build_composite_query, build_etf_table_query
+from app.application.use_cases.queries import GetCompositeSeries, GetIngestionStatus, ListEtfRsi
+from app.application.use_cases.refresh_market_data import RefreshMarketData, RefreshPolicy
+from app.container import build_composite_query, build_etf_table_query, build_status_query
 from app.domain.entities import Candle, Etf
 from app.infrastructure.db.models import Base
 from app.infrastructure.db.session import init_db, make_engine, make_session_factory
@@ -34,11 +34,13 @@ def client():
     RefreshMarketData(
         FakeCatalog(etfs), FakePrices({"AAA": series("AAA"), "BBB": series("BBB")}), uow_factory,
         lambda: datetime(2024, 6, 1, 22, 0, tzinfo=timezone.utc),
+        policy=RefreshPolicy(validate_sessions=False),   # синтетика по календарным дням
     ).execute(full=True)
 
     app = create_app()
     app.dependency_overrides[build_composite_query] = lambda: GetCompositeSeries(uow_factory)
     app.dependency_overrides[build_etf_table_query] = lambda: ListEtfRsi(uow_factory)
+    app.dependency_overrides[build_status_query] = lambda: GetIngestionStatus(uow_factory)
     yield TestClient(app)
     Base.metadata.drop_all(engine)
     engine.dispose()
@@ -66,3 +68,13 @@ def test_etf_table_endpoint_excludes_funds_without_rsi(client):
 
 def test_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_status_endpoint_reports_last_run_and_composite_state(client):
+    body = client.get("/api/status").json()
+    assert isinstance(body["last_run_ok"], bool)            # итог запуска сохранён в ingestion_runs (JSON в PG)
+    assert body["last_run_finished_at"] is not None
+    assert body["composite_latest_date"] is not None
+    assert body["composite_pending_since"] is None          # непересчитанного хвоста нет
+    assert isinstance(body["failed"], dict) and isinstance(body["excluded_stale"], list)
+

@@ -13,6 +13,8 @@ class FakeStore:
         self.candles: dict[tuple[str, date], Candle] = {}
         self.rsi: dict[tuple[str, date], RsiValue] = {}
         self.composite: dict[date, CompositeValue] = {}
+        self.dirty: set[date] = set()
+        self.runs: list[dict] = []
 
 
 class _Etfs:
@@ -76,6 +78,16 @@ class _Composite:
         return max(self.s.composite, default=None)
     def list_since(self, start):
         return [v for d, v in sorted(self.s.composite.items()) if start is None or d >= start]
+    def mark_dirty(self, since): self.s.dirty.add(since)
+    def dirty_since(self): return min(self.s.dirty, default=None)
+    def clear_dirty(self): self.s.dirty.clear()
+
+
+class _Runs:
+    def __init__(self, s): self.s = s
+    def add(self, started_at, finished_at, ok, details):
+        self.s.runs.append({"started_at": started_at, "finished_at": finished_at, "ok": ok, **details})
+    def latest(self): return self.s.runs[-1] if self.s.runs else None
 
 
 class FakeUnitOfWork:
@@ -83,6 +95,7 @@ class FakeUnitOfWork:
         self.store = store
         self.etfs, self.candles = _Etfs(store), _Candles(store)
         self.rsi, self.composite = _Rsi(store), _Composite(store)
+        self.runs = _Runs(store)
     def __enter__(self): return self
     def __exit__(self, *exc): return None
     def commit(self): pass

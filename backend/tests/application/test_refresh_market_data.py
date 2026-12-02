@@ -2,8 +2,11 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
+import exchange_calendars as xcals
+import pandas as pd
+
 from app.application.use_cases.queries import GetCompositeSeries, ListEtfRsi, Period
-from app.application.use_cases.refresh_market_data import RefreshMarketData
+from app.application.use_cases.refresh_market_data import RefreshMarketData, RefreshPolicy
 from app.domain.entities import Candle, Etf
 from tests.application.fakes import FakeCatalog, FakePrices, FakeStore, FakeUnitOfWork
 
@@ -11,6 +14,80 @@ FIRST_DAY = date(2024, 1, 1)
 # 17:00 в Нью-Йорке (UTC-5 зимой): сессия 15 февраля уже закрыта, все тестовые свечи в прошлом.
 NOW = datetime(2024, 2, 15, 22, 0, tzinfo=timezone.utc)
 
+def test_rejected_history_preserves_existing_candles_and_rsi():
+    calendar = xcals.get_calendar("XNYS")
+
+    sessions = calendar.sessions_in_range(
+        pd.Timestamp("2024-01-02"),
+        pd.Timestamp("2024-03-01"),
+    )
+
+    days = [session.date() for session in sessions[:30]]
+
+    original = [
+        Candle(
+            "AAA",
+            day,
+            100 + i,
+            100 + i,
+            100 + i,
+            100 + i,
+            1000,
+        )
+        for i, day in enumerate(days)
+    ]
+
+    use_case, store, _ = build(
+        [US],
+        {"AAA": original},
+        rsi_period=5,
+        policy=RefreshPolicy(batch_pause_seconds=0),   # проверка сессий XNYS включена
+    )
+
+    # Первоначальная загрузка корректной истории.
+    first_report = use_case.execute(full=True)
+
+    assert not first_report.failed
+    assert len(store.candles) == 30
+    assert store.rsi
+
+    # Сохраняем исходное состояние БД.
+    old_candles = dict(store.candles)
+    old_rsi = dict(store.rsi)
+    old_composite = dict(store.composite)
+
+    # Удаляем одну торговую сессию из середины истории.
+    missing_day = days[15]
+
+    incomplete = [
+        candle
+        for candle in original
+        if candle.date != missing_day
+    ]
+
+    # Запускаем повторную полную загрузку.
+    second_use_case, _, _ = build(
+        [US],
+        {"AAA": incomplete},
+        store=store,
+        rsi_period=5,
+        policy=RefreshPolicy(batch_pause_seconds=0),   # проверка сессий XNYS включена
+    )
+
+    report = second_use_case.execute(full=True)
+
+    # История должна быть отклонена.
+    assert "AAA" in report.failed
+    assert "missing trading sessions" in report.failed["AAA"]
+
+    # Старые свечи не изменились.
+    assert store.candles == old_candles
+
+    # Старые RSI не изменились.
+    assert store.rsi == old_rsi
+
+    # Композит тоже не изменился.
+    assert store.composite == old_composite
 
 def make_candles(ticker: str, days: int, step: float = 1.0, start_price: float = 100.0, first_day=FIRST_DAY):
     out = []
@@ -23,6 +100,9 @@ def make_candles(ticker: str, days: int, step: float = 1.0, start_price: float =
 def build(etfs, prices_data, store=None, now=NOW, **kwargs):
     store = store or FakeStore()
     prices = FakePrices(prices_data)
+    # Синтетика по календарным дням не проходит проверку XNYS — по умолчанию она выключена;
+    # тесты на реальных сессиях передают свою policy.
+    kwargs.setdefault("policy", RefreshPolicy(batch_pause_seconds=0, validate_sessions=False))
     use_case = RefreshMarketData(
         FakeCatalog(etfs), prices, lambda: FakeUnitOfWork(store), lambda: now, **kwargs
     )
