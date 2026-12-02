@@ -9,3 +9,4 @@ httpx>=0.27
 apscheduler>=3.10,<4
 tzdata
 exchange-calendars
+alembic>=1.13,<2

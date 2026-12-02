@@ -9,7 +9,7 @@ from app.application.use_cases.refresh_market_data import RefreshMarketData, Ref
 from app.container import build_composite_query, build_etf_table_query, build_status_query
 from app.domain.entities import Candle, Etf
 from app.infrastructure.db.models import Base
-from app.infrastructure.db.session import init_db, make_engine, make_session_factory
+from app.infrastructure.db.session import make_engine, make_session_factory
 from app.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
 from app.main import create_app
 from tests.application.fakes import FakeCatalog, FakePrices
@@ -23,7 +23,6 @@ if URL:  # тесты делают drop_all: не допускаем запус�
 def client():
     engine = make_engine(URL)
     Base.metadata.drop_all(engine)
-    init_db(engine)
     factory = make_session_factory(engine)
     uow_factory = lambda: SqlAlchemyUnitOfWork(factory)
 

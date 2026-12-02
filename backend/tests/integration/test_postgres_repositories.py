@@ -13,7 +13,7 @@ from app.application.use_cases.queries import GetCompositeSeries, ListEtfRsi, Pe
 from app.application.use_cases.refresh_market_data import RefreshMarketData, RefreshPolicy
 from app.domain.entities import Candle, Etf
 from app.infrastructure.db.models import Base, CandleModel, CompositeRsiModel, EtfRsiModel
-from app.infrastructure.db.session import init_db, make_engine, make_session_factory
+from app.infrastructure.db.session import make_engine, make_session_factory
 from app.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
 from tests.application.fakes import FakeCatalog, FakePrices
 
@@ -26,7 +26,6 @@ if URL:  # тесты делают drop_all: не допускаем запус�
 def engine():
     engine = make_engine(URL)
     Base.metadata.drop_all(engine)
-    init_db(engine)
     yield engine
     Base.metadata.drop_all(engine)
     engine.dispose()
