@@ -40,6 +40,8 @@ class RefreshPolicy:
     # Проверка полноты истории по календарю XNYS при полной замене (выключатель на случай ложных отказов).
     validate_sessions: bool = True
     max_missing_sessions: int = 5   # допустимо новых дыр Yahoo; порог требует проверки на живых данных
+    settlement_grace_minutes: int = 15   # через сколько минут после закрытия свеча считается окончательной
+    composite_chunk_days: int = 365      # размер окна чтения RSI при пересчёте композита
 
 
 @dataclass
@@ -212,7 +214,8 @@ class RefreshMarketData:
 
     def _complete(self, candles: Sequence[Candle], now: datetime) -> list[Candle]:
         # Только завершённые сессии: сегодняшняя свеча до закрытия неполная.
-        return [c for c in candles if is_session_complete(c.date, now)]
+        grace = timedelta(minutes=self._policy.settlement_grace_minutes)
+        return [c for c in candles if is_session_complete(c.date, now, grace)]
 
     # --- обработка одного тикера -------------------------------------------------
 
@@ -338,7 +341,7 @@ class RefreshMarketData:
             cursor = start
             # Годовыми окнами, чтобы не тянуть в память миллионы строк RSI разом.
             while cursor <= end:
-                chunk_end = min(cursor + timedelta(days=365), end)
+                chunk_end = min(cursor + timedelta(days=self._policy.composite_chunk_days), end)
                 values.extend(compute_composite(uow.rsi.list_for_composite(cursor, chunk_end)))
                 cursor = chunk_end + timedelta(days=1)
             # Диапазон заменяется целиком: даты без участников не должны остаться со старым значением.

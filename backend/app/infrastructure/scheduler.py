@@ -33,18 +33,18 @@ def run_scheduler(settings: Settings, use_case: RefreshMarketData) -> None:
     scheduler.add_job(
         job,
         CronTrigger(
-            day_of_week="mon-fri",
+            day_of_week=settings.schedule_days_of_week,
             hour=settings.schedule_hour,
             minute=settings.schedule_minute,
             timezone=settings.schedule_timezone,
         ),
         id="daily-refresh",
         coalesce=True,
-        misfire_grace_time=6 * 3600,
+        misfire_grace_time=settings.scheduler_misfire_grace_seconds,
         max_instances=1,
     )
     log.info(
-        "Планировщик: пн–пт в %02d:%02d (%s)",
-        settings.schedule_hour, settings.schedule_minute, settings.schedule_timezone,
+        "Планировщик: %s в %02d:%02d (%s)",
+        settings.schedule_days_of_week, settings.schedule_hour, settings.schedule_minute, settings.schedule_timezone,
     )
     scheduler.start()

@@ -9,7 +9,6 @@ from typing import Callable, Sequence
 
 import pandas as pd
 import yfinance as yf
-yf.set_tz_cache_location("/tmp/py-yfinance")  # избегаем гонки создания кэша и блокировки sqlite
 
 from app.domain.entities import Candle
 
@@ -25,10 +24,23 @@ def _num(value, default: float) -> float:
 
 
 class YFinancePriceProvider:
-    def __init__(self, retries: int = 3, backoff_seconds: float = 5.0, sleep: Callable[[float], None] = time.sleep):
+    def __init__(
+        self,
+        retries: int = 3,
+        backoff_seconds: float = 5.0,
+        sleep: Callable[[float], None] = time.sleep,
+        *,
+        timeout_seconds: float = 10.0,
+        threads: bool = True,
+        tz_cache_dir: str = "/tmp/py-yfinance",
+    ):
         self._retries = retries
         self._backoff = backoff_seconds
         self._sleep = sleep
+        self._timeout = timeout_seconds
+        self._threads = threads
+        # Отдельный каталог кэша избегает гонки его создания и блокировки sqlite между процессами.
+        yf.set_tz_cache_location(tz_cache_dir)
 
     def fetch_daily_candles(self, tickers: Sequence[str], start: date | None) -> dict[str, list[Candle]]:
         tickers = list(tickers)
@@ -65,7 +77,10 @@ class YFinancePriceProvider:
     
     def _download(self, tickers: list[str], start: date | None) -> pd.DataFrame | None:
         # auto_adjust=True: все цены (в т.ч. Close) скорректированы на дивиденды и сплиты.
-        kwargs = dict(interval="1d", auto_adjust=True, group_by="ticker", progress=False, threads=True)
+        kwargs = dict(
+            interval="1d", auto_adjust=True, group_by="ticker", progress=False,
+            threads=self._threads, timeout=self._timeout,
+        )
         if start is None:
             kwargs["period"] = "max"
         else:

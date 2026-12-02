@@ -20,8 +20,8 @@ def main() -> None:
     sub.add_parser("scheduler", help="ежедневное обновление по расписанию")
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = get_settings()
+    logging.basicConfig(level=settings.log_level.upper(), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     if args.command == "init-db":
         init_db(get_engine())
