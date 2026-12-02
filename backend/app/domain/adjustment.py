@@ -9,9 +9,21 @@ import math
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Sequence
+from functools import lru_cache
+
+import exchange_calendars as xcals
+import pandas as pd
 
 from app.domain.entities import Candle
 
+# Яху отдаёт историю ETF с 1993 года, а календарь по умолчанию покрывает лишь последние ~20 лет
+# и бросает DateOutOfBounds. Начало задано явно.
+_CALENDAR_START = pd.Timestamp("1990-01-02")
+
+
+@lru_cache(maxsize=1)
+def _get_xnys_calendar():
+    return xcals.get_calendar("XNYS", start=_CALENDAR_START)
 
 @dataclass(frozen=True)
 class DriftResult:
@@ -84,6 +96,60 @@ def detect_adjustment_drift(
         epsilon=epsilon,
     )
 
+def _sessions(first: date, last: date) -> set[date]:
+    """Сессии XNYS в [first, last]; даты раньше начала календаря не проверяются."""
+    cal = _get_xnys_calendar()
+    lo = max(pd.Timestamp(first), cal.first_session)
+    hi = min(pd.Timestamp(last), cal.last_session)
+    if lo > hi:
+        return set()
+    return {s.date() for s in cal.sessions_in_range(lo, hi)}
+
+
+def _validate_trading_sessions(
+    actual_dates: set[date],
+    stored_dates: set[date] = frozenset(),
+    max_missing: int = 5,
+) -> str | None:
+    """
+    Проверяет полноту истории относительно календаря XNYS между первой и последней датой.
+
+    Строгое «ни одного пропуска» не годится: у Yahoo бывают единичные дыры, и фонд с одной
+    дырой навсегда не загрузился бы. Поэтому:
+    - день, который уже лежит в БД, но пропал в новой выгрузке, — отказ (регрессия);
+    - пропуски, которых не было и в БД (известные дыры Yahoo), допускаются до max_missing;
+      больше — признак обрезанного ответа;
+    - даты, которых нет в календаре (выходные, праздники), отвергаются, если их не было в БД.
+    """
+    if not actual_dates:
+        return "empty history"
+
+    expected = _sessions(min(actual_dates), max(actual_dates))
+    if not expected:
+        return None
+
+    tolerated: set[date] = set()
+    if stored_dates:
+        tolerated = _sessions(min(stored_dates), max(stored_dates)) - stored_dates
+
+    missing = expected - actual_dates
+    lost = sorted(missing & stored_dates)   # день уже лежал в БД, а в новой выгрузке его нет
+    if lost:
+        return f"missing trading sessions: {len(lost)} already stored, first missing: {lost[0]}"
+
+    new_missing = sorted(missing - tolerated)
+    if len(new_missing) > max_missing:
+        return (
+            f"missing trading sessions: {len(new_missing)} (allowed {max_missing}), "
+            f"first missing: {new_missing[0]}"
+        )
+
+    cal_start = _get_xnys_calendar().first_session.date()
+    unexpected = sorted(d for d in actual_dates - expected - stored_dates if d >= cal_start)
+    if unexpected:
+        return f"dates are not valid XNYS sessions: {unexpected[:5]}"
+    return None
+
 
 def validate_history(
     candles: Sequence[Candle],
@@ -91,29 +157,75 @@ def validate_history(
     *,
     min_ratio: float = 0.95,
     start_slip_days: int = 7,
+    check_sessions: bool = True,
+    max_missing_sessions: int = 5,
 ) -> str | None:
-    """None — историю можно подменять. Иначе причина отказа.
+    """
+    None — историю можно подменять.
+    Иначе возвращается причина отказа.
 
-    `min_ratio` и `start_slip_days` — стартовые значения, их нужно проверить на
-    реальных ответах Yahoo; это не универсальные константы.
+    Проверяет:
+    - пустую историю;
+    - дубликаты;
+    - некорректные цены;
+    - начало истории;
+    - конец истории;
+    - полноту торговых сессий XNYS;
+    - относительное количество записей.
     """
     if not candles:
         return "empty history"
 
     seen: set[date] = set()
+
     for c in candles:
         if c.date in seen:
             return f"duplicate date {c.date}"
+
         seen.add(c.date)
-        for name, value in (("close", c.close), ("open", c.open), ("high", c.high), ("low", c.low)):
+
+        for name, value in (
+            ("close", c.close),
+            ("open", c.open),
+            ("high", c.high),
+            ("low", c.low),
+        ):
             if not math.isfinite(value) or value <= 0:
                 return f"invalid {name}={value} on {c.date}"
 
     if stored_closes:
+        old_dates = {d for d, _ in stored_closes}
+
         if len(candles) < min_ratio * len(stored_closes):
-            return f"history looks truncated: {len(candles)} rows vs {len(stored_closes)} stored"
+            return (
+                f"history looks truncated: "
+                f"{len(candles)} rows vs "
+                f"{len(stored_closes)} stored"
+            )
+
         first_new = min(seen)
-        first_old = stored_closes[0][0]
+        last_new = max(seen)
+
+        first_old = min(old_dates)
+        last_old = max(old_dates)
+
         if first_new > first_old + timedelta(days=start_slip_days):
-            return f"history starts later than stored: {first_new} vs {first_old}"
+            return (
+                f"history starts later than stored: "
+                f"{first_new} vs {first_old}"
+            )
+
+        if last_new < last_old:
+            return (
+                f"history ends earlier than stored: "
+                f"{last_new} vs {last_old}"
+            )
+
+    if check_sessions:
+        session_problem = _validate_trading_sessions(
+            seen, {d for d, _ in stored_closes}, max_missing_sessions,
+        )
+        if session_problem:
+            return session_problem
+
     return None

@@ -35,7 +35,7 @@ class TruncatingPrices(FakePrices):
 def build(etfs, data, store, now, prices_cls=FakePrices, uow_factory=None, **kw):
     prices = prices_cls(data)
     uc = RefreshMarketData(FakeCatalog(etfs), prices, uow_factory or (lambda: FakeUnitOfWork(store)),
-                           lambda: now, policy=RefreshPolicy(batch_pause_seconds=0), **kw)
+                           lambda: now, policy=RefreshPolicy(batch_pause_seconds=0, validate_sessions=False), **kw)
     return uc, prices
 
 
@@ -175,3 +175,112 @@ def test_concurrent_run_is_refused_and_lock_released():
     uc, _ = build([AAA], {"AAA": series("AAA", 40)}, store, NOW1, lock=ok)
     uc.execute(full=True)
     assert ok.acquired == 1 and ok.released == 1
+
+# --- пункт 3: «отравленный» фонд не должен вечно замораживать композит -------------------------
+
+def test_long_failure_of_one_fund_stops_freezing_composite_after_grace_period():
+    store = first_load((AAA, BBB))
+    now = NOW1 + timedelta(days=4)           # последняя свеча AAA 9 фев, сейчас 19 фев: 10 дн. > cap_grace_days (7), < inactive (14)
+    uc, _ = build([AAA, BBB], {"BBB": series("BBB", 50)}, store, now)
+
+    report = uc.execute()
+
+    assert "AAA" in report.failed and report.excluded_stale == ["AAA"]
+    assert report.composite_capped_at is None
+    assert max(store.composite) > D0 + timedelta(days=39)     # композит пошёл дальше по BBB
+
+
+def test_short_failure_still_caps_composite():
+    store = first_load((AAA, BBB))
+    uc, _ = build([AAA, BBB], {"BBB": series("BBB", 45)}, store, NOW2)    # 7 дней — в пределах grace
+    report = uc.execute()
+    assert report.excluded_stale == [] and report.composite_capped_at == D0 + timedelta(days=39)
+
+
+def test_run_result_is_persisted_for_status_endpoint():
+    store = first_load((AAA, BBB))
+    uc, _ = build([AAA, BBB], {"BBB": series("BBB", 45)}, store, NOW2)
+    uc.execute()
+    last = store.runs[-1]
+    assert last["ok"] is False and "AAA" in last["failed"]
+
+
+def test_unhandled_error_is_persisted_and_reraised():
+    store = first_load((AAA,))
+    uc, _ = build([AAA], {"AAA": series("AAA", 45)}, store, NOW2)
+
+    def boom(*a, **k):
+        raise RuntimeError("db exploded")
+    uc._publish_composite = boom
+    with pytest.raises(RuntimeError):
+        uc.execute()
+    assert store.runs[-1]["ok"] is False and "db exploded" in store.runs[-1]["error"]
+
+
+# --- пункт 4: композит восстанавливается после падения между записью RSI и его пересчётом ------
+
+def test_composite_is_repaired_after_crash_between_rsi_write_and_composite_publish():
+    store = first_load((AAA, BBB))
+    stale = dict(store.composite)
+    # Корректировка (0.9 до 30-го дня → дрейф в окне обновления → полная замена) плюс ревизия самых ранних
+    # цен: форма ряда меняется, значит RSI старых дат — вне окна обновления — тоже меняется.
+    scale = lambda i: (0.9 + 0.03 * (i % 3)) if i < 10 else (0.9 if i < 30 else 1.0)
+    drifted = {"AAA": series("AAA", 45, scale), "BBB": series("BBB", 45)}
+
+    uc, _ = build([AAA, BBB], drifted, store, NOW2)
+
+    def crashing_factory():
+        uow = FakeUnitOfWork(store)
+        def boom(*a, **k):
+            raise RuntimeError("crash")
+        uow.composite.replace_range = boom      # процесс «падает» при публикации композита
+        return uow
+    uc._uow_factory = crashing_factory
+    with pytest.raises(RuntimeError):
+        uc.execute()
+    assert store.composite == stale and store.dirty        # RSI обновлён, композит нет, маркер остался
+
+    uc2, _ = build([AAA, BBB], drifted, store, NOW2)       # следующий запуск: дрейфа уже нет, affected_from пуст
+    uc2.execute()
+
+    from app.domain.composite import compute_composite
+    expected = {c.date: c.value for c in compute_composite(
+        [v for v in store.rsi.values() if v.ticker in ("AAA", "BBB")] if isinstance(store.rsi, dict) else [])}
+    got = {d: v.value for d, v in store.composite.items()}
+    assert expected and got.keys() == expected.keys()
+    assert got == pytest.approx(expected) and not store.dirty
+
+
+def test_dirty_marker_survives_cap_and_is_resumed_later():
+    store = first_load((AAA, BBB))
+    uc, _ = build([AAA, BBB], {"BBB": series("BBB", 45)}, store, NOW2)   # AAA падает → cap
+    uc.execute()
+    assert store.dirty and min(store.dirty) == D0 + timedelta(days=40)   # хвост после cap запомнен
+
+    uc2, _ = build([AAA, BBB], {"AAA": series("AAA", 45), "BBB": series("BBB", 45)}, store, NOW2)
+    report = uc2.execute()                                               # фонд ожил
+    assert report.ok and max(store.composite) == D0 + timedelta(days=44) and not store.dirty
+
+
+def test_composite_chunk_size_does_not_change_result():
+    """COMPOSITE_CHUNK_DAYS — только компромисс память/число запросов: итог одинаков, число чтений разное."""
+    def composite(chunk_days):
+        store, reads = FakeStore(), []
+
+        def factory():
+            uow = FakeUnitOfWork(store)
+            original = uow.rsi.list_for_composite
+            uow.rsi.list_for_composite = lambda a, b: (reads.append((a, b)), original(a, b))[1]
+            return uow
+
+        uc = RefreshMarketData(
+            FakeCatalog([AAA, BBB]), FakePrices({t: series(t, 120) for t in ("AAA", "BBB")}),
+            factory, lambda: datetime(2024, 5, 1, 22, 0, tzinfo=timezone.utc),
+            policy=RefreshPolicy(batch_pause_seconds=0, validate_sessions=False, composite_chunk_days=chunk_days),
+        )
+        uc.execute(full=True)
+        return {d: (round(v.value, 9), v.constituents) for d, v in store.composite.items()}, len(reads)
+
+    (small, small_reads), (large, large_reads) = composite(7), composite(365)
+    assert len(large) > 50 and small == large
+    assert small_reads > large_reads          # параметр действительно управляет размером окна

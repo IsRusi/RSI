@@ -7,6 +7,7 @@ from app.infrastructure.db.repositories import (
     SqlCompositeRepository,
     SqlEtfRepository,
     SqlRsiRepository,
+    SqlRunLogRepository,
 )
 
 
@@ -20,6 +21,7 @@ class SqlAlchemyUnitOfWork:
         self.candles = SqlCandleRepository(self._session)
         self.rsi = SqlRsiRepository(self._session)
         self.composite = SqlCompositeRepository(self._session)
+        self.runs = SqlRunLogRepository(self._session)
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:

@@ -8,7 +8,6 @@ from app.infrastructure.providers.midex_catalog import MidexCatalogProvider
 
 SEED = Path(__file__).resolve().parent.parent / "data" / "etf_catalog.json"
 
-
 def test_seed_json_loads_with_flags():
     """Проверяем загрузку локального JSON-каталога и классификацию ETF."""
     assert SEED.exists()
@@ -18,53 +17,69 @@ def test_seed_json_loads_with_flags():
 
     assert isinstance(payload, (list, dict))
 
+    items = payload if isinstance(payload, list) else payload["items"]
+
+    # Проверяем наличие обязательных флагов в каждой записи.
+    for item in items:
+        assert isinstance(item["holds_us_equities"], bool)
+        assert isinstance(item["leveraged"], bool)
+
     etfs = {
         etf.ticker: etf
         for etf in MidexCatalogProvider(None, SEED).fetch_etfs()
     }
 
-    # Проверяем, что каталог загружен.
     assert len(etfs) > 50
 
-    # Проверяем ожидаемый набор тикеров из текущего seed.
-    assert {"ZSL", "SQQQ", "VIXY", "QID", "SPXU", "PSQ"}.issubset(etfs)
+    expected_tickers = {
+        "VIXY", "IHI", "XLY", "KIE", "XLP",
+        "KXI", "BBH", "IXJ", "XLV", "XLC", "JETS",
+    }
 
-    # Проверяем классификацию фондов.
-    assert etfs["SQQQ"].is_us_equity
-    assert etfs["SQQQ"].is_leveraged
-    assert not etfs["SQQQ"].in_composite
+    assert expected_tickers.issubset(etfs)
 
-    assert etfs["ZSL"].is_leveraged
-    assert not etfs["ZSL"].is_us_equity
-    assert not etfs["ZSL"].in_composite
+    # Проверяем конкретную классификацию.
+    assert  etfs["VIXY"].in_composite
+    assert  etfs["KXI"].in_composite
+    assert  etfs["IXJ"].in_composite
 
-    assert etfs["VIXY"].is_leveraged
-    assert not etfs["VIXY"].is_us_equity
-    assert not etfs["VIXY"].in_composite
+    assert etfs["IHI"].in_composite
+    assert etfs["XLY"].in_composite
+    assert etfs["KIE"].in_composite
 
-    assert etfs["QID"].is_us_equity
-    assert etfs["QID"].is_leveraged
-    assert not etfs["QID"].in_composite
-
-    assert etfs["SPXU"].is_us_equity
-    assert etfs["SPXU"].is_leveraged
-    assert not etfs["SPXU"].in_composite
-
-    assert etfs["PSQ"].is_us_equity
-    assert etfs["PSQ"].is_leveraged
-    assert not etfs["PSQ"].in_composite
-
-
-
-def test_remote_json_with_heuristics_and_dedupe(monkeypatch):
-    """Проверяем чтение удалённого JSON, эвристики и удаление дубликатов."""
+def test_remote_json_with_explicit_flags_and_dedupe(monkeypatch):
+    """Проверяем чтение удалённого JSON, явные флаги и удаление дубликатов."""
     payload = {
         "items": [
-            {"symbol": "spy", "name": "SPDR S&P 500 ETF Trust"},
-            {"ticker": "SPY", "name": "duplicate"},
-            {"ticker": "SQQQ", "name": "ProShares UltraPro Short QQQ"},
-            {"ticker": "TLT", "name": "iShares 20+ Year Treasury Bond ETF"},
-            {"name": "no ticker"},
+            {
+                "symbol": "spy",
+                "name": "SPDR S&P 500 ETF Trust",
+                "holds_us_equities": True,
+                "leveraged": False,
+            },
+            {
+                "ticker": "SPY",
+                "name": "duplicate",
+                "holds_us_equities": False,
+                "leveraged": True,
+            },
+            {
+                "ticker": "SQQQ",
+                "name": "ProShares UltraPro Short QQQ",
+                "holds_us_equities": False,
+                "leveraged": True,
+            },
+            {
+                "ticker": "TLT",
+                "name": "iShares 20+ Year Treasury Bond ETF",
+                "holds_us_equities": False,
+                "leveraged": False,
+            },
+            {
+                "name": "no ticker",
+                "holds_us_equities": True,
+                "leveraged": False,
+            },
         ]
     }
 
@@ -85,21 +100,21 @@ def test_remote_json_with_heuristics_and_dedupe(monkeypatch):
 
     assert set(etfs) == {"SPY", "SQQQ", "TLT"}
 
-    # SPY: обычный американский фонд.
-    assert etfs["SPY"].is_us_equity
-    assert not etfs["SPY"].is_leveraged
-    assert etfs["SPY"].in_composite
+    # Первый SPY сохраняется, дубликат игнорируется.
+    assert etfs["SPY"].name == "SPDR S&P 500 ETF Trust"
+    assert etfs["SPY"].is_us_equity is True
+    assert etfs["SPY"].is_leveraged is False
+    assert etfs["SPY"].in_composite is True
 
-    # SQQQ: американский фонд с обратным плечом.
-    assert etfs["SQQQ"].is_us_equity
-    assert etfs["SQQQ"].is_leveraged
-    assert not etfs["SQQQ"].in_composite
+    # Инверсный фонд с плечом исключается.
+    assert etfs["SQQQ"].is_us_equity is False
+    assert etfs["SQQQ"].is_leveraged is True
+    assert etfs["SQQQ"].in_composite is False
 
-    # TLT: облигационный фонд.
-    assert not etfs["TLT"].is_us_equity
-    assert not etfs["TLT"].is_leveraged
-    assert not etfs["TLT"].in_composite
-
+    # Облигационный фонд исключается.
+    assert etfs["TLT"].is_us_equity is False
+    assert etfs["TLT"].is_leveraged is False
+    assert etfs["TLT"].in_composite is False
 
 def test_explicit_catalog_flags_take_priority_over_heuristics(monkeypatch):
     """Явные флаги каталога должны иметь приоритет над названием."""

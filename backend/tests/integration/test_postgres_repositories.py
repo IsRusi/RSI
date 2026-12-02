@@ -10,10 +10,10 @@ import pytest
 from sqlalchemy import func, select, text
 
 from app.application.use_cases.queries import GetCompositeSeries, ListEtfRsi, Period
-from app.application.use_cases.refresh_market_data import RefreshMarketData
+from app.application.use_cases.refresh_market_data import RefreshMarketData, RefreshPolicy
 from app.domain.entities import Candle, Etf
 from app.infrastructure.db.models import Base, CandleModel, CompositeRsiModel, EtfRsiModel
-from app.infrastructure.db.session import init_db, make_engine, make_session_factory
+from app.infrastructure.db.session import make_engine, make_session_factory
 from app.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
 from tests.application.fakes import FakeCatalog, FakePrices
 
@@ -26,7 +26,6 @@ if URL:  # тесты делают drop_all: не допускаем запус�
 def engine():
     engine = make_engine(URL)
     Base.metadata.drop_all(engine)
-    init_db(engine)
     yield engine
     Base.metadata.drop_all(engine)
     engine.dispose()
@@ -49,7 +48,8 @@ def test_full_pipeline_on_postgres_is_idempotent(engine):
     ]
     prices = FakePrices({t: candles(t, 40) for t in ("AAA", "BBB", "LLL")})
     now = datetime(2024, 3, 1, 22, 0, tzinfo=timezone.utc)
-    use_case = RefreshMarketData(FakeCatalog(etfs), prices, uow_factory, lambda: now)
+    use_case = RefreshMarketData(FakeCatalog(etfs), prices, uow_factory, lambda: now,
+                                 policy=RefreshPolicy(validate_sessions=False))
 
     use_case.execute(full=True)
 
@@ -118,3 +118,36 @@ def test_replace_history_rolls_back_on_error_and_replaces_atomically(engine):
     first.release()
     assert second.acquire()
     second.release()
+
+def test_dirty_marker_and_run_log_roundtrip_on_postgres(engine):
+    uow_factory = lambda: SqlAlchemyUnitOfWork(make_session_factory(engine))
+    now = datetime(2024, 6, 1, 22, 0, tzinfo=timezone.utc)
+
+    with uow_factory() as uow:
+        assert uow.composite.dirty_since() is None and uow.runs.latest() is None
+        uow.composite.mark_dirty(date(2024, 3, 5))
+        uow.composite.mark_dirty(date(2024, 3, 1))
+        uow.composite.mark_dirty(date(2024, 3, 1))          # повтор — не ошибка (ON CONFLICT DO NOTHING)
+        uow.runs.add(now, now, False, {"failed": {"AAA": "boom"}, "composite_capped_at": "2024-03-01"})
+        uow.commit()
+
+    with uow_factory() as uow:
+        assert uow.composite.dirty_since() == date(2024, 3, 1)      # берётся самая ранняя дата
+        last = uow.runs.latest()
+        assert last["ok"] is False and last["failed"] == {"AAA": "boom"}
+        uow.composite.clear_dirty()
+        uow.commit()
+
+    with uow_factory() as uow:
+        assert uow.composite.dirty_since() is None
+
+
+def test_dirty_marker_is_rolled_back_together_with_failed_replace(engine):
+    """Маркер пишется в транзакции замены истории: откат уносит и его, и RSI — рассогласования нет."""
+    uow_factory = lambda: SqlAlchemyUnitOfWork(make_session_factory(engine))
+    with pytest.raises(RuntimeError):
+        with uow_factory() as uow:
+            uow.composite.mark_dirty(date(2024, 1, 1))
+            raise RuntimeError("fail before commit")
+    with uow_factory() as uow:
+        assert uow.composite.dirty_since() is None

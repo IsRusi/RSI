@@ -34,6 +34,14 @@ class RefreshPolicy:
     history_min_ratio: float = 0.95
     history_start_slip_days: int = 7
     batch_pause_seconds: float = 1.0   # троттлинг между батчами Yahoo
+    # Сколько дней упавший фонд может удерживать публикацию композита. Дольше — композит
+    # идёт дальше без него (состав вправе меняться), а фонд попадает в report.excluded_stale.
+    cap_grace_days: int = 7
+    # Проверка полноты истории по календарю XNYS при полной замене (выключатель на случай ложных отказов).
+    validate_sessions: bool = True
+    max_missing_sessions: int = 5   # допустимо новых дыр Yahoo; порог требует проверки на живых данных
+    settlement_grace_minutes: int = 15   # через сколько минут после закрытия свеча считается окончательной
+    composite_chunk_days: int = 365      # размер окна чтения RSI при пересчёте композита
 
 
 @dataclass
@@ -46,6 +54,21 @@ class RefreshReport:
     failed: dict[str, str] = field(default_factory=dict)      # тикер -> причина ошибки
     inactive: list[str] = field(default_factory=list)         # пустой ответ, тикер давно без свечей
     composite_capped_at: date | None = None                   # композит опубликован только до этой даты
+    excluded_stale: list[str] = field(default_factory=list)   # упали дольше cap_grace_days: из композита исключены
+
+    def to_dict(self) -> dict:
+        """JSON-представление для таблицы ingestion_runs и /api/status."""
+        return {
+            "etfs_in_catalog": self.etfs_in_catalog,
+            "etfs_with_rsi": self.etfs_with_rsi,
+            "etfs_without_data": self.etfs_without_data,
+            "composite_days_written": self.composite_days_written,
+            "refetched": self.refetched,
+            "failed": self.failed,
+            "inactive": self.inactive,
+            "excluded_stale": self.excluded_stale,
+            "composite_capped_at": self.composite_capped_at.isoformat() if self.composite_capped_at else None,
+        }
 
     @property
     def ok(self) -> bool:
@@ -62,6 +85,7 @@ class _Plan:
 
 @dataclass
 class _RunState:
+    today: date
     affected_from: date | None = None
     cap: date | None = None
 
@@ -106,11 +130,25 @@ class RefreshMarketData:
     def execute(self, *, full: bool = False) -> RefreshReport:
         if self._lock is not None and not self._lock.acquire():
             raise AlreadyRunning("Обновление уже выполняется другим процессом")
+        started = self._clock()
         try:
-            return self._execute(full)
+            report = self._execute(full)
+            self._record_run(started, report.ok, report.to_dict())
+            return report
+        except Exception as exc:
+            self._record_run(started, False, {"error": repr(exc)})
+            raise
         finally:
             if self._lock is not None:
                 self._lock.release()
+
+    def _record_run(self, started: datetime, ok: bool, details: dict) -> None:
+        try:  # журнал запусков не должен ронять или маскировать сам запуск
+            with self._uow_factory() as uow:
+                uow.runs.add(started, self._clock(), ok, details)
+                uow.commit()
+        except Exception:
+            log.exception("Не удалось записать итог запуска")
 
     def _execute(self, full: bool) -> RefreshReport:
         now = self._clock()
@@ -127,7 +165,7 @@ class RefreshMarketData:
             last_dates = uow.candles.last_dates()  # нужны и при full: пустой ответ по тикеру с историей — это сбой
             uow.commit()
 
-        state = _RunState()
+        state = _RunState(today=today)
         tickers = sorted(by_ticker)
         done = 0
         for n, batch in enumerate(_batched(tickers, self._batch_size)):
@@ -176,7 +214,8 @@ class RefreshMarketData:
 
     def _complete(self, candles: Sequence[Candle], now: datetime) -> list[Candle]:
         # Только завершённые сессии: сегодняшняя свеча до закрытия неполная.
-        return [c for c in candles if is_session_complete(c.date, now)]
+        grace = timedelta(minutes=self._policy.settlement_grace_minutes)
+        return [c for c in candles if is_session_complete(c.date, now, grace)]
 
     # --- обработка одного тикера -------------------------------------------------
 
@@ -218,6 +257,8 @@ class RefreshMarketData:
                 return
             to_save = [v for v in all_rsi if v.date >= plan.start]  # type: ignore[operator]
             uow.rsi.upsert_many(to_save)
+            if to_save:  # в той же транзакции, что и RSI: композит не потеряет «хвост» при сбое
+                uow.composite.mark_dirty(to_save[0].date)
             uow.commit()
         report.etfs_with_rsi += 1
         if to_save:
@@ -231,6 +272,8 @@ class RefreshMarketData:
             candles, old,
             min_ratio=self._policy.history_min_ratio,
             start_slip_days=self._policy.history_start_slip_days,
+            check_sessions=self._policy.validate_sessions,
+            max_missing_sessions=self._policy.max_missing_sessions,
         )
         if problem:
             self._fail(ticker, f"history rejected: {problem}", plan, etf, report, state)
@@ -240,6 +283,8 @@ class RefreshMarketData:
         with self._uow_factory() as uow:  # одна транзакция: любая ошибка -> откат, старые данные целы
             uow.candles.replace_history(ticker, candles)
             uow.rsi.replace_for_ticker(ticker, rsi)
+            first_new = min(c.date for c in candles)
+            uow.composite.mark_dirty(min(first_new, old[0][0]) if old else first_new)
             uow.commit()
 
         first_new = min(c.date for c in candles)
@@ -267,7 +312,12 @@ class RefreshMarketData:
         report.failed[ticker] = reason
         # Фонд из композита не обновился: после его последней даты композит был бы неполным.
         if plan.last_stored is not None and etf.in_composite:
-            state.limit(plan.last_stored)
+            if (state.today - plan.last_stored).days <= self._policy.cap_grace_days:
+                state.limit(plan.last_stored)
+            else:
+                log.error("%s: сбой длится дольше %d дн. — композит публикуется без него",
+                          ticker, self._policy.cap_grace_days)
+                report.excluded_stale.append(ticker)
 
     # --- композит ----------------------------------------------------------------
 
@@ -276,20 +326,28 @@ class RefreshMarketData:
         if state.cap is not None and state.cap < today:
             end = state.cap
             report.composite_capped_at = state.cap
-        if state.affected_from is None or state.affected_from > end:
+        # Маркер из БД переживает падение процесса между записью RSI и пересчётом композита.
+        with self._uow_factory() as uow:
+            dirty = uow.composite.dirty_since()
+        starts = [d for d in (state.affected_from, dirty) if d is not None]
+        if not starts or min(starts) > end:
             return 0
-        return self._rebuild_composite(state.affected_from, end)
+        resume = end + timedelta(days=1) if end < today else None  # хвост после cap пересчитаем позже
+        return self._rebuild_composite(min(starts), end, resume)
 
-    def _rebuild_composite(self, start: date, end: date) -> int:
+    def _rebuild_composite(self, start: date, end: date, resume_from: date | None = None) -> int:
         values = []
         with self._uow_factory() as uow:
             cursor = start
             # Годовыми окнами, чтобы не тянуть в память миллионы строк RSI разом.
             while cursor <= end:
-                chunk_end = min(cursor + timedelta(days=365), end)
+                chunk_end = min(cursor + timedelta(days=self._policy.composite_chunk_days), end)
                 values.extend(compute_composite(uow.rsi.list_for_composite(cursor, chunk_end)))
                 cursor = chunk_end + timedelta(days=1)
             # Диапазон заменяется целиком: даты без участников не должны остаться со старым значением.
             uow.composite.replace_range(start, end, values)
+            uow.composite.clear_dirty()
+            if resume_from is not None:
+                uow.composite.mark_dirty(resume_from)
             uow.commit()
         return len(values)

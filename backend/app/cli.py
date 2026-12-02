@@ -6,8 +6,7 @@ import logging
 import sys
 
 from app.config import get_settings
-from app.container import build_refresh_use_case, get_engine
-from app.infrastructure.db.session import init_db
+from app.container import build_refresh_use_case, get_engine 
 from app.application.use_cases.refresh_market_data import AlreadyRunning
 
 
@@ -20,14 +19,10 @@ def main() -> None:
     sub.add_parser("scheduler", help="ежедневное обновление по расписанию")
     args = parser.parse_args()
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = get_settings()
+    logging.basicConfig(level=settings.log_level.upper(), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-    if args.command == "init-db":
-        init_db(get_engine())
-        print("Таблицы созданы")
-    elif args.command == "ingest":
-        init_db(get_engine())
+    if args.command == "ingest":
         try:
             report = build_refresh_use_case(settings).execute(full=args.full)
         except AlreadyRunning as exc:
