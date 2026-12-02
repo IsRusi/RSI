@@ -245,4 +245,3 @@ def test_validate_rejects_tail_truncated_history():
     days = trading_days(date(2024, 1, 2), 200)
     stored = [(d, 10.0) for d in days]
     assert "ends earlier" in validate_history([candle_for(d) for d in days[:-10]], stored)
-
