@@ -32,3 +32,11 @@ def test_future_day_is_incomplete():
 def test_new_york_date_is_used_not_utc_date():
     # 01:00 UTC 11 июля = 21:00 10 июля в Нью-Йорке: свеча 10-го уже завершена.
     assert is_session_complete(DAY, utc(1, 0, day=11))
+
+
+def test_custom_settlement_grace():
+    from datetime import timedelta
+
+    assert not is_session_complete(DAY, utc(20, 0))                              # 16:00 — запас 15 мин по умолчанию
+    assert is_session_complete(DAY, utc(20, 0), grace=timedelta(0))
+    assert not is_session_complete(DAY, utc(20, 20), grace=timedelta(minutes=30))

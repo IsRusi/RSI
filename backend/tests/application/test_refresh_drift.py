@@ -260,3 +260,27 @@ def test_dirty_marker_survives_cap_and_is_resumed_later():
     uc2, _ = build([AAA, BBB], {"AAA": series("AAA", 45), "BBB": series("BBB", 45)}, store, NOW2)
     report = uc2.execute()                                               # фонд ожил
     assert report.ok and max(store.composite) == D0 + timedelta(days=44) and not store.dirty
+
+
+def test_composite_chunk_size_does_not_change_result():
+    """COMPOSITE_CHUNK_DAYS — только компромисс память/число запросов: итог одинаков, число чтений разное."""
+    def composite(chunk_days):
+        store, reads = FakeStore(), []
+
+        def factory():
+            uow = FakeUnitOfWork(store)
+            original = uow.rsi.list_for_composite
+            uow.rsi.list_for_composite = lambda a, b: (reads.append((a, b)), original(a, b))[1]
+            return uow
+
+        uc = RefreshMarketData(
+            FakeCatalog([AAA, BBB]), FakePrices({t: series(t, 120) for t in ("AAA", "BBB")}),
+            factory, lambda: datetime(2024, 5, 1, 22, 0, tzinfo=timezone.utc),
+            policy=RefreshPolicy(batch_pause_seconds=0, validate_sessions=False, composite_chunk_days=chunk_days),
+        )
+        uc.execute(full=True)
+        return {d: (round(v.value, 9), v.constituents) for d, v in store.composite.items()}, len(reads)
+
+    (small, small_reads), (large, large_reads) = composite(7), composite(365)
+    assert len(large) > 50 and small == large
+    assert small_reads > large_reads          # параметр действительно управляет размером окна
