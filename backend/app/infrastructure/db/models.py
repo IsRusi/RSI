@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, func
+from sqlalchemy import JSON, BigInteger, Boolean, Date, DateTime, Float, ForeignKey, Index, Integer, String, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -48,3 +48,23 @@ class CompositeRsiModel(Base):
     date: Mapped[date] = mapped_column(Date, primary_key=True)
     value: Mapped[float] = mapped_column(Float)
     constituents: Mapped[int] = mapped_column(Integer)
+
+
+class CompositeDirtyModel(Base):
+    """Маркер «композит надо пересчитать с этой даты». Пишется в той же транзакции, что и изменение RSI."""
+
+    __tablename__ = "composite_dirty"
+
+    since: Mapped[date] = mapped_column(Date, primary_key=True)
+
+
+class IngestionRunModel(Base):
+    """Итог каждого запуска обновления — чтобы сбои были видны без чтения логов."""
+
+    __tablename__ = "ingestion_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ok: Mapped[bool] = mapped_column(Boolean)
+    details: Mapped[dict] = mapped_column(JSON)

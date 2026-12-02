@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from functools import lru_cache
 
-from app.application.use_cases.queries import GetCompositeSeries, ListEtfRsi
+from app.application.use_cases.queries import GetCompositeSeries, GetIngestionStatus, ListEtfRsi
 from app.application.use_cases.refresh_market_data import RefreshMarketData
 from app.config import Settings, get_settings
 from app.infrastructure.db.session import make_engine, make_session_factory
@@ -42,6 +42,9 @@ def build_refresh_use_case(settings: Settings | None = None) -> RefreshMarketDat
             drift_ignore_latest=s.drift_ignore_latest,
             history_min_ratio=s.history_min_ratio,
             history_start_slip_days=s.history_start_slip_days,
+            validate_sessions=s.validate_sessions,
+            max_missing_sessions=s.max_missing_sessions,
+            cap_grace_days=s.cap_grace_days,
             batch_pause_seconds=s.batch_pause_seconds,
         ),
         lock=PostgresAdvisoryLock(get_engine()),
@@ -54,3 +57,7 @@ def build_composite_query() -> GetCompositeSeries:
 
 def build_etf_table_query() -> ListEtfRsi:
     return ListEtfRsi(uow_factory)
+
+
+def build_status_query() -> GetIngestionStatus:
+    return GetIngestionStatus(uow_factory)

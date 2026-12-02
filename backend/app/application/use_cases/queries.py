@@ -58,3 +58,20 @@ class ListEtfRsi:
         with self._uow_factory() as uow:
             rows = sorted(uow.rsi.latest_per_etf(), key=lambda r: r.ticker)
         return EtfTable(as_of=max((r.as_of for r in rows), default=None), items=rows)
+
+
+@dataclass(frozen=True)
+class IngestionStatus:
+    last_run: dict | None        # итог последнего запуска из ingestion_runs (None — запусков не было)
+    composite_latest_date: date | None
+    composite_pending_since: date | None  # не None — есть непересчитанный хвост композита
+
+
+class GetIngestionStatus:
+    def __init__(self, uow_factory: Callable[[], UnitOfWork]) -> None:
+        self._uow_factory = uow_factory
+
+    def execute(self) -> IngestionStatus:
+        with self._uow_factory() as uow:
+            return IngestionStatus(uow.runs.latest(), uow.composite.latest_date(), uow.composite.dirty_since())
+
