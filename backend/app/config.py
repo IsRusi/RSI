@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     drift_ignore_latest: int = 2
     history_min_ratio: float = 0.95
     history_start_slip_days: int = 7
+    validate_sessions: bool = True        # проверка истории по календарю XNYS; выключатель при ложных отказах
+    max_missing_sessions: int = 5
+    cap_grace_days: int = 7               # сколько дней упавший фонд может удерживать публикацию композита
     batch_pause_seconds: float = 1.0
 
     # Ежедневное обновление: после закрытия NYSE. Часовой пояс Нью-Йорка

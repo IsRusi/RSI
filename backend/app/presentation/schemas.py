@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
@@ -32,3 +32,16 @@ class EtfRowOut(BaseModel):
 class EtfTableResponse(BaseModel):
     as_of: date | None
     items: list[EtfRowOut]
+
+
+class StatusResponse(BaseModel):
+    """Состояние данных: фронтенд и оператор видят «застывший» композит без чтения логов."""
+    last_run_ok: bool | None = Field(None, description="Итог последнего запуска; null — запусков не было")
+    last_run_finished_at: datetime | None = None
+    failed: dict[str, str] = Field(default_factory=dict, description="тикер -> причина сбоя в последнем запуске")
+    excluded_stale: list[str] = Field(default_factory=list, description="фонды, исключённые из композита из-за долгого сбоя")
+    error: str | None = Field(None, description="Необработанная ошибка последнего запуска")
+    composite_capped_at: date | None = Field(None, description="композит опубликован лишь до этой даты из-за сбоя фонда")
+    composite_latest_date: date | None = None
+    composite_pending_since: date | None = Field(None, description="есть непересчитанный хвост композита с этой даты")
+

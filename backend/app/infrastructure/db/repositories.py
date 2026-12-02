@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import delete, func, select
 
 from app.domain.entities import Candle, CompositeValue, Etf, EtfRsiRow, RsiValue
-from app.infrastructure.db.models import CandleModel, CompositeRsiModel, EtfModel, EtfRsiModel
+from app.infrastructure.db.models import (
+    CandleModel, CompositeDirtyModel, CompositeRsiModel, EtfModel, EtfRsiModel, IngestionRunModel,
+)
 
 T = TypeVar("T")
 _CHUNK = 2000  # у драйвера лимит на число bind-параметров в одном запросе
@@ -139,3 +141,26 @@ class SqlCompositeRepository:
         if start is not None:
             stmt = stmt.where(CompositeRsiModel.date >= start)
         return [CompositeValue(d, v, n) for d, v, n in self._s.execute(stmt.order_by(CompositeRsiModel.date))]
+
+    def mark_dirty(self, since: date) -> None:
+        self._s.execute(pg_insert(CompositeDirtyModel).values(since=since).on_conflict_do_nothing())
+
+    def dirty_since(self) -> date | None:
+        return self._s.scalar(select(func.min(CompositeDirtyModel.since)))
+
+    def clear_dirty(self) -> None:
+        self._s.execute(delete(CompositeDirtyModel))
+
+
+class SqlRunLogRepository:
+    def __init__(self, session: Session) -> None:
+        self._s = session
+
+    def add(self, started_at, finished_at, ok: bool, details: dict) -> None:
+        self._s.add(IngestionRunModel(started_at=started_at, finished_at=finished_at, ok=ok, details=details))
+
+    def latest(self) -> dict | None:
+        row = self._s.scalars(select(IngestionRunModel).order_by(IngestionRunModel.id.desc()).limit(1)).first()
+        if row is None:
+            return None
+        return {"started_at": row.started_at, "finished_at": row.finished_at, "ok": row.ok, **row.details}
